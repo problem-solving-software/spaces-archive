@@ -1,0 +1,69 @@
+syntax = "proto3";
+package spaces.v1;
+
+import "spaces/v1/session.proto";
+
+service PrincipalService {
+  rpc ListPrincipals(ListPrincipalsRequest) returns (ListPrincipalsResponse);
+  rpc GetPrincipal(GetPrincipalRequest) returns (GetPrincipalResponse);
+  rpc AddPrincipalKey(AddPrincipalKeyRequest) returns (AddPrincipalKeyResponse);
+  rpc RemovePrincipalKey(RemovePrincipalKeyRequest) returns (RemovePrincipalKeyResponse);
+  rpc DisablePrincipal(DisablePrincipalRequest) returns (DisablePrincipalResponse);
+}
+message ListPrincipalsRequest {
+  repeated PrincipalKind kinds = 1;
+  repeated PrincipalLifecycleState states = 2;
+  optional string cursor = 3;
+  optional uint32 limit = 4;
+}
+enum PrincipalLifecycleState {
+  PRINCIPAL_LIFECYCLE_STATE_UNSPECIFIED = 0;
+  PRINCIPAL_LIFECYCLE_STATE_ACTIVE = 1;
+  PRINCIPAL_LIFECYCLE_STATE_DISABLED = 2;
+}
+message ListPrincipalsResponse {
+  repeated Principal principals = 1;
+  optional string next_cursor = 2;
+}
+message GetPrincipalRequest {
+  string principal_uid = 1;
+}
+message GetPrincipalResponse {
+  Principal principal = 1;
+}
+message AddPrincipalKeyRequest {
+  string principal_uid = 1;
+  PublicSigningKey public_key = 2;
+  string purpose_ref = 3; // registry: authentication, approval
+  string idempotency_key = 4;
+}
+message AddPrincipalKeyResponse {
+  Principal principal = 1;
+}
+message RemovePrincipalKeyRequest {
+  string principal_uid = 1;
+  bytes fingerprint_sha256 = 2;
+  string idempotency_key = 3;
+}
+message RemovePrincipalKeyResponse {
+  Principal principal = 1;
+}
+message DisablePrincipalRequest {
+  string principal_uid = 1;
+  string idempotency_key = 2;
+}
+message DisablePrincipalResponse {
+  Principal principal = 1;
+}
+
+// Reserved shape only; no v1 RPC serves it.
+message CreatePrincipalRequest {
+  PrincipalKind kind = 1;
+  string display_name = 2;
+  PublicSigningKey initial_key = 3;
+  string initial_key_purpose_ref = 4; // registry: authentication, approval
+  string idempotency_key = 5;
+}
+message CreatePrincipalResponse {
+  Principal principal = 1;
+}

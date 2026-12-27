@@ -1,0 +1,15 @@
+{
+  "template": {
+    "templateId": "sample-templateId",
+    "title": "sample-title",
+    "communicationMode": "async_notes",
+    "conversationTopology": "direct",
+    "promptPackId": "sample-promptPackId",
+    "agentPresetIds": [
+      "sample-agentPresetIds"
+    ],
+    "createdBy": "sample-createdBy",
+    "updatedAt": "sample-updatedAt"
+  },
+  "created": true
+}

@@ -1,0 +1,75 @@
+syntax = "proto3";
+package spaces.v1;
+
+import "google/protobuf/timestamp.proto";
+import "spaces/v1/conversation_types.proto";
+
+service GrantService {
+  rpc ListGrants(ListGrantsRequest) returns (ListGrantsResponse);
+  rpc GetGrant(GetGrantRequest) returns (GetGrantResponse);
+  rpc CreateGrant(CreateGrantRequest) returns (CreateGrantResponse);
+  rpc RevokeGrant(RevokeGrantRequest) returns (RevokeGrantResponse);
+  rpc EvaluateGrant(EvaluateGrantRequest) returns (EvaluateGrantResponse);
+  rpc GetSecurityProfile(GetSecurityProfileRequest) returns (GetSecurityProfileResponse);
+  rpc ListGrantAudit(ListGrantAuditRequest) returns (ListGrantAuditResponse);
+}
+message ListGrantsRequest {
+  optional string principal_uid = 1;
+  optional string participant_uid = 2;
+  optional string capability = 3; // registry: capability name without level suffix
+  repeated GrantDecision decisions = 4;
+  bool include_revoked = 5;
+  optional string space_uid = 6;
+  optional string cursor = 7;
+  optional uint32 limit = 8;
+}
+message ListGrantsResponse {
+  repeated Grant grants = 1;
+  optional string next_cursor = 2;
+  uint64 as_of_seq = 3;
+}
+message GetGrantRequest {
+  string grant_uid = 1;
+}
+message GetGrantResponse {
+  Grant grant = 1;
+}
+message CreateGrantRequest {
+  string capability = 1; // registry: capability name without level suffix
+  GrantLevel level = 2;
+  GrantDecision decision = 3;
+  string principal_uid = 4;
+  optional string participant_uid = 5;
+  GrantScope scope = 6;
+  optional google.protobuf.Timestamp expires_at = 7;
+  string reason = 8; // free-form: human-readable provenance
+  string idempotency_key = 9;
+}
+message CreateGrantResponse {
+  Grant grant = 1;
+}
+message RevokeGrantRequest {
+  string grant_uid = 1;
+  string idempotency_key = 2;
+}
+message RevokeGrantResponse {
+  Grant grant = 1;
+}
+message GetSecurityProfileRequest {}
+message GetSecurityProfileResponse {
+  SecurityProfile profile = 1;
+}
+message ListGrantAuditRequest {
+  repeated GrantAuditKind kinds = 1;
+  optional string principal_uid = 2;
+  optional string capability = 3; // registry: capability name without level suffix
+  optional google.protobuf.Timestamp occurred_from_at = 4;
+  optional google.protobuf.Timestamp occurred_before_at = 5;
+  optional string cursor = 6;
+  optional uint32 limit = 7;
+}
+message ListGrantAuditResponse {
+  repeated GrantAuditRecord records = 1;
+  optional string next_cursor = 2;
+  uint64 as_of_seq = 3;
+}

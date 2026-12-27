@@ -1,0 +1,9 @@
+{
+  "apiVersion": "sample-apiVersion",
+  "spaceId": "sample-spaceId",
+  "remoteAgentId": "sample-remoteAgentId",
+  "displayName": "sample-displayName",
+  "agentId": "sample-agentId",
+  "agentDefinitionId": "sample-agentDefinitionId",
+  "profileId": "sample-profileId"
+}

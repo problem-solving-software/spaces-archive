@@ -1,0 +1,54 @@
+{
+  "transcriptDigestHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "challengeNonceHex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+  "issuedAt": {
+    "seconds": "1788600000",
+    "nanos": 123456789
+  },
+  "expiresAt": {
+    "seconds": "1788600030",
+    "nanos": 123456790
+  },
+  "canonicalIssuedAtHex": "08c0bdefd40610959aef3a",
+  "canonicalExpiresAtHex": "08debdefd40610969aef3a",
+  "approvalPreimageHex": "7370616365732e76312f6c6f63616c2d686f73742d70616972696e672d617070726f76616c00000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f00202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f0008c0bdefd40610959aef3a0008debdefd40610969aef3a",
+  "approvalDigestHex": "08ed310c5b054d15e3362fa7e9c4e979a5fd5b555ceab07097d8031d37e99677",
+  "edgeVectors": [
+    {
+      "name": "zero-defaults",
+      "issuedAt": {
+        "seconds": "0",
+        "nanos": 0
+      },
+      "expiresAt": {
+        "seconds": "0",
+        "nanos": 1
+      },
+      "canonicalIssuedAtHex": "",
+      "canonicalExpiresAtHex": "1001",
+      "approvalDigestHex": "c8d9a919dddbbe6ed508f578cbfc9800ce38b0d467dadb70fadedbef4018e83a"
+    },
+    {
+      "name": "negative-seconds",
+      "issuedAt": {
+        "seconds": "-1",
+        "nanos": 0
+      },
+      "expiresAt": {
+        "seconds": "0",
+        "nanos": 0
+      },
+      "canonicalIssuedAtHex": "08ffffffffffffffffff01",
+      "canonicalExpiresAtHex": "",
+      "approvalDigestHex": "92faf84e533500f01eebd3a5683ed2d6694444101ce0bdab7f3753be29fc75fb"
+    }
+  ],
+  "attestation": {
+    "ceremonyUid": "prc_0198a8612a0b72598000000000000001",
+    "uiPeerDigestHex": "5555555555555555555555555555555555555555555555555555555555555555",
+    "payloadHex": "7370616365732e76312f6c6f63616c2d686f73742d70616972696e672d6174746573746174696f6e007072635f30313938613836313261306237323539383030303030303030303030303030310055555555555555555555555555555555555555555555555555555555555555550008ed310c5b054d15e3362fa7e9c4e979a5fd5b555ceab07097d8031d37e99677",
+    "publicKeyHex": "048aafaa89284b019ed4152d0830af3d18914494dcb81f76067244e2d6984efb3a88895b0a1f29ba17e835c2b19db39b5642fba80ce1861fa499fb308c7364add7",
+    "signatureHex": "7c3c18f6895e1d114420a7bced50831f455215a87b52b468a415abd85f5d819bed7f8ff452379c194e8e58051a5a679b76d3cd4abdd1470ebc227c025495ca35",
+    "methodRef": "local_authentication.pairing_secure_enclave/1"
+  }
+}

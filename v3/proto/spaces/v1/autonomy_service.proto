@@ -1,0 +1,35 @@
+syntax = "proto3";
+package spaces.v1;
+
+import "spaces/v1/conversation_types.proto";
+
+service AutonomyService {
+  rpc GetAutonomySession(GetAutonomySessionRequest) returns (GetAutonomySessionResponse);
+  rpc ListAutonomySessions(ListAutonomySessionsRequest) returns (ListAutonomySessionsResponse);
+  rpc RevokeAutonomySession(RevokeAutonomySessionRequest) returns (RevokeAutonomySessionResponse);
+}
+message GetAutonomySessionRequest {
+  string autonomy_session_uid = 1;
+}
+message GetAutonomySessionResponse {
+  AutonomySession session = 1;
+}
+message ListAutonomySessionsRequest {
+  optional string space_uid = 1;
+  optional string delegate_principal_uid = 2;
+  repeated AutonomyState states = 3;
+  optional string cursor = 4;
+  optional uint32 limit = 5;
+}
+message ListAutonomySessionsResponse {
+  repeated AutonomySession sessions = 1;
+  optional string next_cursor = 2;
+  uint64 as_of_seq = 3;
+}
+message RevokeAutonomySessionRequest {
+  string autonomy_session_uid = 1;
+  string idempotency_key = 2;
+}
+message RevokeAutonomySessionResponse {
+  AutonomySession session = 1;
+}

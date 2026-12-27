@@ -1,0 +1,19 @@
+{
+  "apiVersion": "sample-apiVersion",
+  "bindingId": "sample-bindingId",
+  "connectorId": "sample-connectorId",
+  "bindingType": "inbound_route",
+  "selector": {
+    "key1": "value1"
+  },
+  "targetType": "main_orchestrator",
+  "targetSpaceId": "sample-targetSpaceId",
+  "allowedActions": [
+    "notify"
+  ],
+  "capabilityTypes": [
+    "sample-capabilityTypes"
+  ],
+  "priority": 3.14,
+  "enabled": true
+}

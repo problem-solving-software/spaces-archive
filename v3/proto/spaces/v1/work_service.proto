@@ -1,0 +1,303 @@
+syntax = "proto3";
+
+package spaces.v1;
+
+import "spaces/v1/conversation_types.proto";
+import "spaces/v1/error.proto";
+import "spaces/v1/stream_control.proto";
+import "spaces/v1/work_types.proto";
+
+service WorkService {
+  rpc CreateWorkItem(CreateWorkItemRequest) returns (CreateWorkItemResponse);
+  rpc GetWorkItem(GetWorkItemRequest) returns (GetWorkItemResponse);
+  rpc ListWorkItems(ListWorkItemsRequest) returns (ListWorkItemsResponse);
+  rpc UpdateWorkItem(UpdateWorkItemRequest) returns (UpdateWorkItemResponse);
+  rpc StartWorkItem(StartWorkItemRequest) returns (StartWorkItemResponse);
+  rpc PauseWorkItem(PauseWorkItemRequest) returns (PauseWorkItemResponse);
+  rpc ResumeWorkItem(ResumeWorkItemRequest) returns (ResumeWorkItemResponse);
+  rpc CancelWorkItem(CancelWorkItemRequest) returns (CancelWorkItemResponse);
+  rpc GetWorkAttempt(GetWorkAttemptRequest) returns (GetWorkAttemptResponse);
+  rpc ListWorkAttempts(ListWorkAttemptsRequest) returns (ListWorkAttemptsResponse);
+  rpc CreateBridge(CreateBridgeRequest) returns (CreateBridgeResponse);
+  rpc GetBridge(GetBridgeRequest) returns (GetBridgeResponse);
+  rpc ListBridges(ListBridgesRequest) returns (ListBridgesResponse);
+  rpc UpdateBridge(UpdateBridgeRequest) returns (UpdateBridgeResponse);
+  rpc PauseBridge(PauseBridgeRequest) returns (PauseBridgeResponse);
+  rpc ResumeBridge(ResumeBridgeRequest) returns (ResumeBridgeResponse);
+  rpc DeleteBridge(DeleteBridgeRequest) returns (DeleteBridgeResponse);
+  rpc ListWorkSnapshot(ListWorkSnapshotRequest) returns (ListWorkSnapshotResponse);
+  rpc ReportWorkEffectResult(ReportWorkEffectResultRequest) returns (ReportWorkEffectResultResponse);
+  rpc ReportBridgeDeliveryResult(ReportBridgeDeliveryResultRequest) returns (ReportBridgeDeliveryResultResponse);
+}
+
+message WorkItemDraft {
+  string space_uid = 1;
+  string thread_uid = 2;
+  string title = 3;
+  repeated ContentPart prompt_parts = 4;
+  repeated string target_participant_uids = 5;
+  WorkMode mode = 6;
+  optional CommandSpec precheck = 7;
+  optional VerificationContract verification = 8;
+  optional CronScheduleSpec schedule = 9;
+  optional string autonomy_session_uid = 10;
+  optional string budget_uid = 11;
+  optional string origin_turn_uid = 12;
+  optional string origin_dispatch_uid = 13;
+  reserved 14, 15;
+}
+
+message CreateWorkItemRequest {
+  string idempotency_key = 1;
+  WorkItemDraft work_item = 2;
+}
+
+message CreateWorkItemResponse {
+  WorkItem work_item = 1;
+}
+message GetWorkItemRequest {
+  string work_item_uid = 1;
+}
+message GetWorkItemResponse {
+  WorkItem work_item = 1;
+}
+
+message ListWorkItemsRequest {
+  string space_uid = 1;
+  optional uint32 limit = 2;
+  optional string cursor = 3;
+}
+
+message ListWorkItemsResponse {
+  repeated WorkItem work_items = 1;
+  optional string next_cursor = 2;
+  reserved 3;
+}
+
+message UpdateWorkItemRequest {
+  string work_item_uid = 1;
+  WorkItemDraft work_item = 2;
+  string idempotency_key = 3;
+  uint64 expected_revision_count = 4;
+}
+
+message UpdateWorkItemResponse {
+  WorkItem work_item = 1;
+}
+
+message StartWorkItemRequest {
+  string work_item_uid = 1;
+  string idempotency_key = 2;
+  uint64 expected_revision_count = 3;
+}
+
+message StartWorkItemResponse {
+  WorkAttempt work_attempt = 1;
+}
+
+message PauseWorkItemRequest {
+  string work_item_uid = 1;
+  string idempotency_key = 2;
+  uint64 expected_revision_count = 3;
+}
+
+message PauseWorkItemResponse {
+  WorkItem work_item = 1;
+}
+
+message ResumeWorkItemRequest {
+  string work_item_uid = 1;
+  string idempotency_key = 2;
+  uint64 expected_revision_count = 3;
+}
+
+message ResumeWorkItemResponse {
+  WorkItem work_item = 1;
+}
+
+message CancelWorkItemRequest {
+  string work_item_uid = 1;
+  string idempotency_key = 2;
+  uint64 expected_revision_count = 3;
+}
+
+message CancelWorkItemResponse {
+  WorkItem work_item = 1;
+}
+message GetWorkAttemptRequest {
+  string work_attempt_uid = 1;
+}
+message GetWorkAttemptResponse {
+  WorkAttempt work_attempt = 1;
+}
+
+message ListWorkAttemptsRequest {
+  string space_uid = 1;
+  optional uint32 limit = 2;
+  optional string cursor = 3;
+}
+
+message ListWorkAttemptsResponse {
+  repeated WorkAttempt work_attempts = 1;
+  optional string next_cursor = 2;
+}
+
+message BridgeDraft {
+  string space_uid = 1;
+  string name = 2;
+  StreamRef source = 3;
+  BridgeFilter filter = 4;
+  BridgeDestination destination = 5;
+  optional string autonomy_session_uid = 6;
+  reserved 7, 8;
+}
+
+message CreateBridgeRequest {
+  string idempotency_key = 1;
+  BridgeDraft bridge = 2;
+  optional uint64 start_after_seq = 3;
+}
+
+message CreateBridgeResponse {
+  Bridge bridge = 1;
+}
+message GetBridgeRequest {
+  string bridge_uid = 1;
+}
+message GetBridgeResponse {
+  Bridge bridge = 1;
+}
+
+message ListBridgesRequest {
+  string space_uid = 1;
+  optional uint32 limit = 2;
+  optional string cursor = 3;
+}
+
+message ListBridgesResponse {
+  repeated Bridge bridges = 1;
+  optional string next_cursor = 2;
+}
+
+message UpdateBridgeRequest {
+  string bridge_uid = 1;
+  BridgeDraft bridge = 2;
+  string idempotency_key = 3;
+  uint64 expected_revision_count = 4;
+}
+
+message UpdateBridgeResponse {
+  Bridge bridge = 1;
+}
+
+message PauseBridgeRequest {
+  string bridge_uid = 1;
+  string idempotency_key = 2;
+  uint64 expected_revision_count = 3;
+}
+
+message PauseBridgeResponse {
+  Bridge bridge = 1;
+}
+
+message ResumeBridgeRequest {
+  string bridge_uid = 1;
+  string idempotency_key = 2;
+  uint64 expected_revision_count = 3;
+}
+
+message ResumeBridgeResponse {
+  Bridge bridge = 1;
+}
+
+message DeleteBridgeRequest {
+  string bridge_uid = 1;
+  string idempotency_key = 2;
+  uint64 expected_revision_count = 3;
+}
+
+message DeleteBridgeResponse {
+  Bridge bridge = 1;
+}
+
+message WorkSnapshotRow {
+  oneof row {
+    WorkItem work_item = 1;
+    WorkAttempt work_attempt = 2;
+    BridgeConfiguration bridge = 3;
+  }
+}
+
+message ListWorkSnapshotRequest {
+  string space_uid = 1;
+  optional uint32 limit = 2;
+  optional string cursor = 3;
+}
+
+message ListWorkSnapshotResponse {
+  repeated WorkSnapshotRow rows = 1;
+  optional string next_cursor = 2;
+  uint64 as_of_seq = 3;
+}
+
+enum WorkEffectPhase {
+  WORK_EFFECT_PHASE_UNSPECIFIED = 0;
+  WORK_EFFECT_PHASE_PRECHECK = 1;
+  WORK_EFFECT_PHASE_VERIFICATION = 2;
+}
+
+// Exact policy-visible command body delivered only with its consumed Work lease.
+// Precheck forbids verification_command_index; verification requires its zero-based index.
+message WorkEffectInvocation {
+  WorkEffectPhase phase = 1;
+  CommandSpec command = 2;
+  optional uint32 verification_command_index = 3;
+}
+
+message ReportWorkEffectResultRequest {
+  string execution_lease_uid = 1;
+  string work_attempt_uid = 2;
+  WorkEffectPhase phase = 3;
+  CommandResult result = 4;
+  string idempotency_key = 5;
+}
+
+message ReportWorkEffectResultResponse {
+  WorkAttempt attempt = 1;
+}
+
+message BridgeDeliveryResult {
+  bool acknowledged = 1;
+  optional uint32 http_status = 2;
+  optional int32 command_exit_code = 3;
+  optional Error error = 4;
+  bytes stdout_tail = 5;
+  bytes stderr_tail = 6;
+}
+
+// Exact Host-materialized Worker input returned only by a successful lease consume.
+// The Worker never accepts this body or destination on a parallel invocation channel.
+message BridgeDeliveryInvocation {
+  string bridge_uid = 1;
+  StreamRef source = 2;
+  uint64 seq = 3;
+  BridgeDestination destination = 4;
+  bytes canonical_body = 5;
+  bytes body_sha256 = 6;
+  string idempotency_key = 7;
+  map<string, string> headers = 8;
+}
+
+message ReportBridgeDeliveryResultRequest {
+  string execution_lease_uid = 1;
+  string bridge_uid = 2;
+  StreamRef source = 3;
+  uint64 seq = 4;
+  BridgeDeliveryResult result = 5;
+  string idempotency_key = 6;
+  bytes result_sha256 = 7;
+}
+
+message ReportBridgeDeliveryResultResponse {
+  Bridge bridge = 1;
+}

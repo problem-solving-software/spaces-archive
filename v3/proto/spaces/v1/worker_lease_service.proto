@@ -1,0 +1,380 @@
+syntax = "proto3";
+package spaces.v1;
+
+import "google/protobuf/timestamp.proto";
+import "spaces/v1/conversation_types.proto";
+import "spaces/v1/execution_types.proto";
+import "spaces/v1/usage_service.proto";
+import "spaces/v1/usage_types.proto";
+import "spaces/v1/work_service.proto";
+import "spaces/v1/work_types.proto";
+
+service WorkerLeaseService {
+  rpc ConsumeExecutionLease(ConsumeExecutionLeaseRequest) returns (ConsumeExecutionLeaseResponse);
+  rpc BindAgentSessionProvider(BindAgentSessionProviderRequest) returns (BindAgentSessionProviderResponse);
+  rpc BindAgentTurnProvider(BindAgentTurnProviderRequest) returns (BindAgentTurnProviderResponse);
+  rpc ReportAgentTurnProgress(ReportAgentTurnProgressRequest) returns (ReportAgentTurnProgressResponse);
+  rpc RequestAgentTurnAsk(RequestAgentTurnAskRequest) returns (RequestAgentTurnAskResponse);
+  rpc AcknowledgeAgentTurnAskResolution(AcknowledgeAgentTurnAskResolutionRequest) returns (AcknowledgeAgentTurnAskResolutionResponse);
+  rpc CompleteExecutionLease(CompleteExecutionLeaseRequest) returns (CompleteExecutionLeaseResponse);
+  rpc RevokeExecutionLease(RevokeExecutionLeaseRequest) returns (RevokeExecutionLeaseResponse);
+  rpc AcknowledgeExecutionLeaseInterruption(AcknowledgeExecutionLeaseInterruptionRequest) returns (AcknowledgeExecutionLeaseInterruptionResponse);
+}
+message ConsumeExecutionLeaseRequest {
+  string execution_lease_uid = 1;
+  string worker_ref = 2;
+  bytes nonce = 3;
+  bytes host_signature = 4;
+}
+message ConsumeExecutionLeaseResponse {
+  ExecutionLease lease = 1;
+  google.protobuf.Timestamp consumed_at = 2;
+  ExecutionLeaseState state = 3;
+  MaterializedExecutionContext materialized_context = 4;
+  AgentSession agent_session = 5;
+  uint64 acknowledged_progress_seq = 6;
+  Turn acknowledged_turn = 7;
+  optional AgentTurnProviderBinding provider_turn_binding = 8;
+  optional WorkEffectInvocation work_effect_invocation = 9;
+  optional BridgeDeliveryInvocation bridge_delivery_invocation = 10;
+}
+message BindAgentSessionProviderRequest {
+  string execution_lease_uid = 1;
+  string provider_session_ref = 2;
+  string idempotency_key = 3;
+  AgentProviderSessionPersistence provider_session_persistence = 4;
+}
+message BindAgentSessionProviderResponse {
+  AgentSession agent_session = 1;
+}
+message AgentTurnProviderBinding {
+  string turn_uid = 1;
+  string agent_session_uid = 2;
+  string provider_session_ref = 3;
+  string provider_turn_ref = 4;
+  google.protobuf.Timestamp bound_at = 5;
+  string establishing_execution_lease_uid = 6;
+  AgentProviderSessionPersistence provider_session_persistence = 7;
+  optional string provider_state_ref = 8;
+}
+message BindAgentTurnProviderRequest {
+  string execution_lease_uid = 1;
+  string provider_turn_ref = 2;
+  string idempotency_key = 3;
+}
+message BindAgentTurnProviderResponse {
+  AgentTurnProviderBinding binding = 1;
+}
+enum AgentTurnProviderTerminalOutcome {
+  AGENT_TURN_PROVIDER_TERMINAL_OUTCOME_UNSPECIFIED = 0;
+  AGENT_TURN_PROVIDER_TERMINAL_OUTCOME_COMPLETED = 1;
+  AGENT_TURN_PROVIDER_TERMINAL_OUTCOME_CANCELLED = 2;
+  AGENT_TURN_PROVIDER_TERMINAL_OUTCOME_FAILED = 3;
+}
+enum AgentTurnProviderTerminalSource {
+  AGENT_TURN_PROVIDER_TERMINAL_SOURCE_UNSPECIFIED = 0;
+  AGENT_TURN_PROVIDER_TERMINAL_SOURCE_TERMINAL_OBSERVATION = 1;
+  AGENT_TURN_PROVIDER_TERMINAL_SOURCE_AUTHORITATIVE_CANCEL_CONFIRMATION = 2;
+}
+enum AgentTurnProviderSessionDisposition {
+  AGENT_TURN_PROVIDER_SESSION_DISPOSITION_UNSPECIFIED = 0;
+  AGENT_TURN_PROVIDER_SESSION_DISPOSITION_REUSABLE = 1;
+  AGENT_TURN_PROVIDER_SESSION_DISPOSITION_NOT_PROVEN_REUSABLE = 2;
+}
+message AgentTurnProviderTerminalReceipt {
+  AgentTurnProviderBinding binding = 1;
+  bytes provider_turn_binding_sha256 = 2;
+  string harness_ref = 3;
+  string provider_ref = 4;
+  AgentTurnProviderTerminalSource terminal_source = 5;
+  AgentTurnProviderTerminalOutcome outcome = 6;
+  AgentTurnProviderSessionDisposition session_disposition = 7;
+  string validator_ref = 8;
+  bytes evidence_schema_sha256 = 9;
+  bytes evidence_sha256 = 10;
+  bytes evidence = 11;
+  google.protobuf.Timestamp observed_at = 12;
+  google.protobuf.Timestamp recorded_at = 13;
+  string predecessor_execution_lease_uid = 14;
+}
+message RecordAgentTurnProviderTerminalRequest {
+  string predecessor_execution_lease_uid = 1;
+  bytes provider_turn_binding_sha256 = 2;
+  AgentTurnProviderTerminalSource terminal_source = 3;
+  AgentTurnProviderTerminalOutcome outcome = 4;
+  AgentTurnProviderSessionDisposition session_disposition = 5;
+  string validator_ref = 6;
+  bytes evidence_schema_sha256 = 7;
+  bytes evidence_sha256 = 8;
+  bytes evidence = 9;
+  google.protobuf.Timestamp observed_at = 10;
+  string idempotency_key = 11;
+}
+message RecordAgentTurnProviderTerminalResponse {
+  AgentTurnProviderTerminalReceipt receipt = 1;
+}
+// Host-selected one-shot input for the authenticated cleanup-only Worker component.
+// It names no recovery successor and carries no Worker generation or provider credentials.
+message ProviderTurnCleanupCommand {
+  string predecessor_execution_lease_uid = 1;
+  AgentTurnProviderBinding binding = 2;
+  bytes provider_turn_binding_sha256 = 3;
+  string harness_ref = 4;
+  string provider_ref = 5;
+  string idempotency_key = 6;
+}
+// Private authenticated provider-adapter result. This is terminal Turn accounting, not a
+// Worker ReportUsage and not a public UsageService mutation.
+message RecordAgentTurnProviderUsageRequest {
+  string turn_uid = 1;
+  bytes provider_turn_binding_sha256 = 2;
+  uint32 base_usage_revision_count = 3;
+  TurnUsage corrected_cumulative_usage = 4;
+  google.protobuf.Timestamp provider_occurred_at = 5;
+  string validator_ref = 6;
+  bytes evidence_schema_sha256 = 7;
+  bytes evidence_sha256 = 8;
+  bytes evidence = 9;
+  string idempotency_key = 10;
+}
+message RecordAgentTurnProviderUsageResponse {
+  UsageAttributionRevision attribution = 1;
+}
+message AgentTurnHeartbeat {}
+message AgentTurnProgress {
+  oneof progress {
+    AgentTurnHeartbeat heartbeat = 1;
+    TurnPartAdded part_added = 2;
+    TurnPartDelta part_delta = 3;
+    TurnPartUpdated part_updated = 4;
+  }
+  optional string provider_event_ref = 5;
+}
+message ReportAgentTurnProgressRequest {
+  string execution_lease_uid = 1;
+  uint64 progress_seq = 2;
+  AgentTurnProgress progress = 3;
+}
+message ReportAgentTurnProgressResponse {
+  uint64 acknowledged_progress_seq = 1;
+  optional uint64 committed_space_ledger_seq = 2;
+  google.protobuf.Timestamp acknowledged_at = 3;
+}
+// Worker-proposed human question content. The Host derives every resource identity,
+// asking participant, timestamp, expiry timestamp, and commit mode from the live lease.
+// APPROVAL and BUDGET are not legal here; those kinds remain Host-policy owned.
+message AgentTurnAskIntent {
+  AskKind kind = 1; // QUESTION, CONFIRMATION, or INPUT
+  string prompt = 2;
+  string body = 3;
+  repeated AskOption options = 4;
+  bool allows_free_text = 5;
+  optional string default_option_key = 6;
+  optional uint64 timeout_ms = 7;
+  AskExpiryBehavior expiry_behavior = 8;
+  optional ExtensionDetail extension = 9;
+}
+message RequestAgentTurnAskRequest {
+  string execution_lease_uid = 1;
+  uint64 acknowledged_progress_seq = 2;
+  AgentTurnAskIntent intent = 3;
+  string idempotency_key = 4;
+}
+// Prepared private delivery. The durable Ask remains PENDING and the Worker MUST NOT
+// apply the outcome until AcknowledgeAgentTurnAskResolutionResponse is received.
+message PreparedAgentTurnAskResolution {
+  string ask_uid = 1;
+  string execution_lease_uid = 2;
+  uint64 worker_generation = 3;
+  AskState state = 4; // ANSWERED, EXPIRED, or CANCELLED
+  AskResolution resolution = 5;
+  AnswerCommitMode committed_mode = 6;
+  bytes runtime_binding_sha256 = 7;
+  bytes delivery_sha256 = 8;
+  google.protobuf.Timestamp prepared_at = 9;
+}
+message RequestAgentTurnAskResponse {
+  PreparedAgentTurnAskResolution prepared_resolution = 1;
+}
+message AcknowledgeAgentTurnAskResolutionRequest {
+  string ask_uid = 1;
+  string execution_lease_uid = 2;
+  bytes delivery_sha256 = 3;
+  string idempotency_key = 4;
+}
+message AcknowledgeAgentTurnAskResolutionResponse {
+  Ask ask = 1;
+  AgentSession agent_session = 2;
+  uint64 committed_space_ledger_seq = 3;
+  google.protobuf.Timestamp acknowledged_at = 4;
+}
+message RevokeExecutionLeaseRequest {
+  string execution_lease_uid = 1;
+  string reason_ref = 2; // registry: lease revocation reason
+}
+message RevokeExecutionLeaseResponse {
+  ExecutionLease lease = 1;
+  ExecutionLeaseState state = 2;
+}
+// Host -> Worker control delivered independently of the blocking lease exchange.
+// The embedded lease is the exact immutable token already consumed by this generation.
+message ExecutionLeaseInterruption {
+  ExecutionLease lease = 1;
+  ExecutionLeaseState state = 2; // REVOKED or EXPIRED
+  string reason_ref = 3; // registry: execution interruption reason
+  uint64 worker_generation = 4;
+  google.protobuf.Timestamp force_at = 5;
+}
+enum ExecutionInterruptionCleanupDisposition {
+  EXECUTION_INTERRUPTION_CLEANUP_DISPOSITION_UNSPECIFIED = 0;
+  EXECUTION_INTERRUPTION_CLEANUP_DISPOSITION_HARNESS_ACKNOWLEDGED = 1;
+  EXECUTION_INTERRUPTION_CLEANUP_DISPOSITION_CHILDREN_REAPED = 2;
+  EXECUTION_INTERRUPTION_CLEANUP_DISPOSITION_FORCED_PROCESS_GROUP_TERMINATION = 3;
+}
+message AcknowledgeExecutionLeaseInterruptionRequest {
+  string execution_lease_uid = 1;
+  bytes interruption_sha256 = 2;
+  string idempotency_key = 3;
+  ExecutionInterruptionCleanupDisposition cleanup_disposition = 4;
+}
+message AcknowledgeExecutionLeaseInterruptionResponse {
+  ExecutionLease lease = 1;
+  ExecutionLeaseState state = 2;
+  optional Turn turn = 3;
+  optional AgentSession agent_session = 4;
+  optional uint64 committed_space_ledger_seq = 5;
+  optional WorkAttempt work_attempt = 6;
+}
+message CompleteExecutionLeaseRequest {
+  string execution_lease_uid = 1;
+  bytes result_sha256 = 2;
+  optional AgentTurnCompletion agent_turn = 3;
+  optional TurnUsage final_lease_cumulative_usage = 4;
+  string idempotency_key = 5;
+  uint64 final_progress_seq = 6;
+}
+message CompleteExecutionLeaseResponse {
+  ExecutionLease lease = 1;
+  ExecutionLeaseState state = 2;
+  optional Turn turn = 3;
+  optional AgentSession agent_session = 4;
+  optional uint64 committed_space_ledger_seq = 5;
+}
+message WorkerLeaseExchangeRequest {
+  oneof request {
+    ConsumeExecutionLeaseRequest consume = 1;
+    BindAgentSessionProviderRequest bind_provider = 2;
+    ReportAgentTurnProgressRequest report_progress = 3;
+    CompleteExecutionLeaseRequest complete = 4;
+    AcknowledgeExecutionLeaseInterruptionRequest acknowledge_interruption = 5;
+    BindAgentTurnProviderRequest bind_turn_provider = 6;
+    ReportUsageRequest report_usage = 7;
+    ReportWorkEffectResultRequest report_work_effect_result = 8;
+    RequestAgentTurnAskRequest request_ask = 9;
+    AcknowledgeAgentTurnAskResolutionRequest acknowledge_ask_resolution = 10;
+    ReportBridgeDeliveryResultRequest report_bridge_delivery_result = 11;
+  }
+}
+message WorkerLeaseExchangeResponse {
+  oneof response {
+    ConsumeExecutionLeaseResponse consume = 1;
+    BindAgentSessionProviderResponse bind_provider = 2;
+    ReportAgentTurnProgressResponse report_progress = 3;
+    CompleteExecutionLeaseResponse complete = 4;
+    AcknowledgeExecutionLeaseInterruptionResponse acknowledge_interruption = 5;
+    BindAgentTurnProviderResponse bind_turn_provider = 6;
+    ReportUsageResponse report_usage = 7;
+    ReportWorkEffectResultResponse report_work_effect_result = 8;
+    RequestAgentTurnAskResponse request_ask = 9;
+    AcknowledgeAgentTurnAskResolutionResponse acknowledge_ask_resolution = 10;
+    ReportBridgeDeliveryResultResponse report_bridge_delivery_result = 11;
+  }
+}
+
+// Closed private Host/Worker enrollment bodies. These generated messages are component IPC only;
+// they are not public HarnessService methods and never carry provider login ids or credentials.
+message WorkerHarnessAuthenticationStartRequest {
+  uint64 generation = 1;
+  string harness_ref = 2;
+  string provider_state_ref = 3;
+  string mode_ref = 4;
+  bytes seal_sha256 = 5;
+}
+message WorkerHarnessAuthenticationStartResponse {
+  string authentication_ref = 1;
+  optional string authorization_url = 2;
+  google.protobuf.Timestamp expires_at = 3;
+  WorkerHarnessAuthenticationStartState state = 4;
+  optional string account_display_name = 5;
+}
+enum WorkerHarnessAuthenticationStartState {
+  WORKER_HARNESS_AUTHENTICATION_START_STATE_UNSPECIFIED = 0;
+  WORKER_HARNESS_AUTHENTICATION_START_STATE_WAITING_FOR_USER = 1;
+  WORKER_HARNESS_AUTHENTICATION_START_STATE_ACCOUNT_ALREADY_PRESENT = 2;
+}
+message WorkerHarnessAuthenticationCancelRequest {
+  uint64 generation = 1;
+  optional string authentication_ref = 2;
+}
+message WorkerHarnessAuthenticationCancelResponse {
+  uint64 generation = 1;
+  optional string authentication_ref = 2;
+  bool reaped = 3;
+}
+message WorkerHarnessAuthenticationStatusRequest {
+  uint64 generation = 1;
+  string authentication_ref = 2;
+  bool acknowledge_terminal = 3;
+}
+enum WorkerHarnessAuthenticationStatusState {
+  WORKER_HARNESS_AUTHENTICATION_STATUS_STATE_UNSPECIFIED = 0;
+  WORKER_HARNESS_AUTHENTICATION_STATUS_STATE_STARTING = 1;
+  WORKER_HARNESS_AUTHENTICATION_STATUS_STATE_WAITING_FOR_USER = 2;
+  WORKER_HARNESS_AUTHENTICATION_STATUS_STATE_VERIFYING_ACCOUNT = 3;
+  WORKER_HARNESS_AUTHENTICATION_STATUS_STATE_COMPLETED = 4;
+  WORKER_HARNESS_AUTHENTICATION_STATUS_STATE_CANCELLED = 5;
+  WORKER_HARNESS_AUTHENTICATION_STATUS_STATE_EXPIRED = 6;
+  WORKER_HARNESS_AUTHENTICATION_STATUS_STATE_FAILED = 7;
+}
+message WorkerHarnessAuthenticationStatusResponse {
+  uint64 generation = 1;
+  string authentication_ref = 2;
+  WorkerHarnessAuthenticationStatusState state = 3;
+  bool account_present = 4;
+  optional string account_display_name = 5;
+  bool reaped = 6;
+  optional string failure_reason_ref = 7;
+}
+message WorkerHarnessAccountProbeRequest {
+  uint64 generation = 1;
+  string harness_ref = 2;
+  string provider_state_ref = 3;
+  bytes seal_sha256 = 4;
+}
+message WorkerHarnessAccountProbeResponse {
+  bool account_present = 1;
+  optional string account_display_name = 2;
+  repeated ModelDescriptor models = 3;
+  optional string model_catalogue_error_ref = 4;
+}
+message LocalHarnessAuthenticationPresenceConsumeRequest {
+  string host_uid = 1;
+  string principal_uid = 2;
+  string session_uid = 3;
+  optional string client_uid = 4;
+  bytes request_sha256 = 5;
+}
+message LocalHarnessAuthenticationPresenceConsumeResponse {
+  bytes challenge_nonce = 1;
+  google.protobuf.Timestamp issued_at = 2;
+  google.protobuf.Timestamp expires_at = 3;
+  string authorization_method_ref = 4;
+  bytes ui_peer_sha256 = 5;
+}
+
+// Authenticated component IPC for a Host-selected provider cleanup adapter. This is independent of
+// the Worker lease exchange and never consumes an ISSUED recovery successor.
+service ProviderTurnCleanupService {
+  rpc RecordAgentTurnProviderTerminal(RecordAgentTurnProviderTerminalRequest) returns (RecordAgentTurnProviderTerminalResponse);
+  rpc RecordAgentTurnProviderUsage(RecordAgentTurnProviderUsageRequest) returns (RecordAgentTurnProviderUsageResponse);
+}

@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package spaceskit.v2;
+
+import "spaceskit/v2/gateway_admin_messages.proto";
+import "spaceskit/v2/gateway_integration_messages.proto";
+
+service GatewayService {
+  rpc GetGatewayPolicy(GetGatewayPolicyRequest) returns (GetGatewayPolicyResponse);
+  rpc UpdateGatewayPolicy(UpdateGatewayPolicyRequest) returns (UpdateGatewayPolicyResponse);
+  rpc GetWorkspaceDefaults(GetWorkspaceDefaultsRequest) returns (GetWorkspaceDefaultsResponse);
+  rpc SetWorkspaceDefaults(SetWorkspaceDefaultsRequest) returns (SetWorkspaceDefaultsResponse);
+  rpc GetMemoryDefaults(GetMemoryDefaultsRequest) returns (GetMemoryDefaultsResponse);
+  rpc SetMemoryDefaults(SetMemoryDefaultsRequest) returns (SetMemoryDefaultsResponse);
+  rpc GetExternalConnectivity(GetExternalConnectivityRequest) returns (GetExternalConnectivityResponse);
+  rpc SetExternalConnectivity(SetExternalConnectivityRequest) returns (SetExternalConnectivityResponse);
+  rpc FactoryResetGateway(FactoryResetGatewayRequest) returns (FactoryResetGatewayResponse);
+  rpc RegisterDevice(RegisterDeviceRequest) returns (RegisterDeviceResponse);
+  rpc RotateDeviceKey(RotateDeviceKeyRequest) returns (RotateDeviceKeyResponse);
+  rpc RevokeDevice(RevokeDeviceRequest) returns (RevokeDeviceResponse);
+  rpc ListDevices(ListDevicesRequest) returns (ListDevicesResponse);
+  rpc GetGatewayIntegrationsSnapshot(GetGatewayIntegrationsSnapshotRequest) returns (GetGatewayIntegrationsSnapshotResponse);
+  rpc UpsertConnector(UpsertConnectorRequest) returns (UpsertConnectorResponse);
+  rpc RemoveConnector(RemoveConnectorRequest) returns (RemoveConnectorResponse);
+  rpc UpsertConnectorBinding(UpsertConnectorBindingRequest) returns (UpsertConnectorBindingResponse);
+  rpc RemoveConnectorBinding(RemoveConnectorBindingRequest) returns (RemoveConnectorBindingResponse);
+  rpc TestConnector(TestConnectorRequest) returns (TestConnectorResponse);
+}

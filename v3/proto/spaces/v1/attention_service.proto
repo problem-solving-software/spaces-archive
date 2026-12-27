@@ -1,0 +1,14 @@
+syntax = "proto3";
+package spaces.v1;
+
+import "spaces/v1/attention_types.proto";
+
+service AttentionService {
+  rpc ReportPresence(ReportPresenceRequest) returns (ReportPresenceResponse);
+}
+message ReportPresenceRequest {
+  optional string focused_space_uid = 1;
+  optional string focused_thread_uid = 2;
+  HumanAttention attention = 3;
+}
+message ReportPresenceResponse {}

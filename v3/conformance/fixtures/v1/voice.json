@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "audio_hex": "0102030405060708",
+  "final_transcript": "Send the status update",
+  "partial_transcripts": ["Send", "Send the status"],
+  "canonical_route": {
+    "type": "spaces.v1.VoiceRoute",
+    "binary_hex": "080212057370635f611a057468725f6122097072745f6167656e74",
+    "candidate_sha256_hex": "3504804f13c18194f2693839d1bd3d4d70a7bbe2532841d3cabd2bb732e3b06d"
+  },
+  "canonical_candidate_set": {
+    "type": "spaces.v1.VoiceRouteConfirmation",
+    "cleared_binary_hex": "0a0c63616c6c5f6669787475726512520a0161121b080212057370635f611a057468725f6122097072745f6167656e741a0753706163652041220566697273742a203504804f13c18194f2693839d1bd3d4d70a7bbe2532841d3cabd2bb732e3b06d12480a01621210080112057370635f621a057468725f621a075370616365204222067365636f6e642a205351a51f549ba5a62012fae9c8a3a609e104678b84997024d61f7364c3db47bd",
+    "candidate_set_sha256_hex": "57a8d70e6d862c2867505ab78645c10fa8a2f8e0d2dc3a1f0163681490d311e0"
+  },
+  "limits": {
+    "max_capture_duration_ms": 120000,
+    "max_raw_audio_bytes": 8388608,
+    "max_offline_audio_retention_ms": 900000,
+    "max_final_transcript_bytes": 32768,
+    "max_route_candidate_count": 8,
+    "max_spoken_text_scalar_count": 400,
+    "max_streamed_audio_bytes": 2097152,
+    "max_streamed_audio_duration_ms": 30000
+  },
+  "performance_ms": {
+    "press_ack": 40,
+    "first_partial": 180,
+    "release_host_ack": 220
+  }
+}

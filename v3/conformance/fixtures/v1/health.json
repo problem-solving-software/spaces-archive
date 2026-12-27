@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "name": "required healthy and optional omitted",
+      "readings": [
+        { "subsystem_ref": "host.transport", "state": "HEALTHY" },
+        { "subsystem_ref": "host.store", "state": "HEALTHY" }
+      ],
+      "expected_state": "HEALTHY",
+      "expected_refs": ["host.store", "host.transport"]
+    },
+    {
+      "name": "required degradation",
+      "readings": [
+        { "subsystem_ref": "host.store", "state": "DEGRADED", "diagnostic_ref": "store.busy" },
+        { "subsystem_ref": "host.transport", "state": "HEALTHY" }
+      ],
+      "expected_state": "DEGRADED",
+      "expected_refs": ["host.store", "host.transport"]
+    },
+    {
+      "name": "required unavailable dominates",
+      "readings": [
+        { "subsystem_ref": "host.store", "state": "UNAVAILABLE", "diagnostic_ref": "store.integrity_failed" },
+        { "subsystem_ref": "host.transport", "state": "DEGRADED", "diagnostic_ref": "transport.backpressure" }
+      ],
+      "expected_state": "UNAVAILABLE",
+      "expected_refs": ["host.store", "host.transport"]
+    },
+    {
+      "name": "configured optional unavailable degrades",
+      "readings": [
+        { "subsystem_ref": "host.worker", "state": "UNAVAILABLE", "diagnostic_ref": "worker.not_running" },
+        { "subsystem_ref": "host.transport", "state": "HEALTHY" },
+        { "subsystem_ref": "host.store", "state": "HEALTHY" },
+        { "subsystem_ref": "host.intelligence", "state": "HEALTHY" }
+      ],
+      "expected_state": "DEGRADED",
+      "expected_refs": ["host.store", "host.transport", "host.worker", "host.intelligence"]
+    }
+  ]
+}

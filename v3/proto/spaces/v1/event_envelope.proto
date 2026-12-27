@@ -1,0 +1,48 @@
+syntax = "proto3";
+
+package spaces.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "spaces/v1/attention_types.proto";
+import "spaces/v1/conversation_types.proto";
+import "spaces/v1/execution_types.proto";
+import "spaces/v1/storage_types.proto";
+import "spaces/v1/stream_control.proto";
+import "spaces/v1/voice_types.proto";
+import "spaces/v1/work_types.proto";
+
+// The single envelope shape used to deliver every subscribed event.
+message EventEnvelope {
+  StreamRef stream = 1;
+  uint64 seq = 2;
+  google.protobuf.Timestamp emitted_at = 3;
+  // Present when a Participant caused the event. Host-system/control facts and
+  // the closed Bundle-restoration facts in spec 11 omit participant attribution.
+  optional string participant_uid = 4;
+
+  oneof event {
+    // Control frames are available in every stream kind's vocabulary.
+    StreamGap gap = 10;
+    StreamEnd end = 11;
+
+    SpaceLedgerEvent ledger = 20;
+    AttentionSnapshot attention = 21;
+    TerminalEvent terminal = 22;
+    GrantAuditEvent grant_audit = 23;
+    BoardEvent board = 24;
+    VoiceEvent voice = 25;
+    MemoryEvent memory = 26;
+    TransferChunk transfer = 27;
+    ProviderClientEvent provider_client = 28;
+
+    // The single documented Struct extension point.
+    ExtensionEvent extension = 99;
+  }
+}
+
+// A capability-bound, namespaced third-party event.
+message ExtensionEvent {
+  string extension_uri = 1;
+  google.protobuf.Struct payload = 2;
+}

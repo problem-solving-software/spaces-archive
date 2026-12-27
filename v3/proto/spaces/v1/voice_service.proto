@@ -1,0 +1,136 @@
+syntax = "proto3";
+
+package spaces.v1;
+
+import "google/protobuf/timestamp.proto";
+import "spaces/v1/conversation_types.proto";
+import "spaces/v1/storage_types.proto";
+import "spaces/v1/voice_types.proto";
+
+service VoiceService {
+  rpc BeginPtt(BeginPttRequest) returns (BeginPttResponse);
+  rpc CommitPtt(CommitPttRequest) returns (CommitPttResponse);
+  rpc CancelPtt(CancelPttRequest) returns (CancelPttResponse);
+  rpc GetVoiceCall(GetVoiceCallRequest) returns (GetVoiceCallResponse);
+  rpc ListVoiceCalls(ListVoiceCallsRequest) returns (ListVoiceCallsResponse);
+  rpc BeginVoiceMemoSave(BeginVoiceMemoSaveRequest) returns (BeginVoiceMemoSaveResponse);
+  rpc PlanSpeech(PlanSpeechRequest) returns (PlanSpeechResponse);
+  rpc InterruptSpeech(InterruptSpeechRequest) returns (InterruptSpeechResponse);
+  rpc CreateVoiceHandoff(CreateVoiceHandoffRequest) returns (CreateVoiceHandoffResponse);
+  rpc AcceptVoiceHandoff(AcceptVoiceHandoffRequest) returns (AcceptVoiceHandoffResponse);
+}
+
+message BeginPttRequest {
+  VoiceCaptureProvenance provenance = 1;
+  optional VoiceRoute explicit_route = 2;
+  string capture_idempotency_key = 3;
+  optional string routing_anchor_space_uid = 4;
+  optional string routing_anchor_thread_uid = 5;
+}
+
+message BeginPttResponse {
+  VoiceCall call = 1;
+  VoiceLimits limits = 2;
+}
+
+message CommitPttRequest {
+  optional string call_uid = 1;
+  string capture_idempotency_key = 2;
+  string final_transcript = 3;
+  optional VoiceRoute explicit_route = 4;
+  repeated VoiceRouteCandidate client_route_candidates = 5;
+  VoiceCaptureProvenance provenance = 6;
+  optional string routing_anchor_space_uid = 7;
+  optional string routing_anchor_thread_uid = 8;
+}
+
+message CommitPttResponse {
+  VoiceCall call = 1;
+  optional Ask routing_ask = 2;
+}
+
+message CancelPttRequest {
+  string call_uid = 1;
+  string reason_ref = 2;
+}
+
+message CancelPttResponse {
+  VoiceCall call = 1;
+}
+
+message GetVoiceCallRequest {
+  string call_uid = 1;
+}
+
+message GetVoiceCallResponse {
+  VoiceCall call = 1;
+}
+
+message ListVoiceCallsRequest {
+  optional string space_uid = 1;
+  optional string thread_uid = 2;
+  repeated VoiceCallState states = 3;
+  optional uint32 limit = 4;
+  optional string cursor = 5;
+}
+
+message ListVoiceCallsResponse {
+  repeated VoiceCall calls = 1;
+  optional string next_cursor = 2;
+}
+
+message BeginVoiceMemoSaveRequest {
+  string call_uid = 1;
+  string media_type = 2; // registry: IANA media types
+  uint64 size_bytes = 3;
+  bytes content_sha256 = 4;
+  string idempotency_key = 5;
+}
+
+message BeginVoiceMemoSaveResponse {
+  string artifact_uid = 1;
+  Transfer transfer = 2;
+}
+
+message PlanSpeechRequest {
+  string call_uid = 1;
+  string source_turn_uid = 2;
+  SpeechContext context = 3;
+}
+
+message PlanSpeechResponse {
+  SpeechPlan plan = 1;
+}
+
+message InterruptSpeechRequest {
+  string call_uid = 1;
+  string reason_ref = 2;
+  string idempotency_key = 3;
+}
+
+message InterruptSpeechResponse {
+  SpeechPlan plan = 1;
+  SpeechEnded ended = 2;
+}
+
+message CreateVoiceHandoffRequest {
+  string call_uid = 1;
+  string target_client_uid = 2;
+  string idempotency_key = 3;
+}
+
+message CreateVoiceHandoffResponse {
+  string handoff_token = 1;
+  google.protobuf.Timestamp expires_at = 2;
+}
+
+message AcceptVoiceHandoffRequest {
+  string handoff_token = 1;
+  string idempotency_key = 2;
+}
+
+message AcceptVoiceHandoffResponse {
+  VoiceCall call = 1;
+  optional Turn input_turn = 2;
+  optional Ask pending_ask = 3;
+}

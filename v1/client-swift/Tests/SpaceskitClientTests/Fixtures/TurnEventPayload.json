@@ -1,0 +1,20 @@
+{
+  "spaceId": "sample-spaceId",
+  "spaceUid": "sample-spaceUid",
+  "turnId": "sample-turnId",
+  "rootTurnId": "sample-rootTurnId",
+  "conversationTopology": "direct",
+  "transcriptVisibility": "visible",
+  "summaryTurnId": "sample-summaryTurnId",
+  "agentId": "sample-agentId",
+  "seq": 42,
+  "timestamp": "sample-timestamp",
+  "typedPayload": {
+    "kind": "turn.started",
+    "agentId": "sample-agentId",
+    "turnId": "sample-turnId",
+    "rootTurnId": "sample-rootTurnId",
+    "conversationTopology": "direct",
+    "transcriptVisibility": "visible"
+  }
+}

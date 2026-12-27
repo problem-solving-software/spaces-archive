@@ -1,0 +1,241 @@
+syntax = "proto3";
+
+package spaces.v1;
+
+import "spaces/v1/conversation_types.proto";
+import "spaces/v1/execution_types.proto";
+
+// Provides Thread lifecycle, conversation dispatch, ledger reads, annotations,
+// and per-participant read cursors for one Space ledger.
+service ConversationService {
+  rpc OpenConversationSnapshot(OpenConversationSnapshotRequest) returns (OpenConversationSnapshotResponse);
+  rpc CreateThread(CreateThreadRequest) returns (CreateThreadResponse);
+  rpc GetThread(GetThreadRequest) returns (GetThreadResponse);
+  rpc ListThreads(ListThreadsRequest) returns (ListThreadsResponse);
+  rpc UpdateThread(UpdateThreadRequest) returns (UpdateThreadResponse);
+  rpc CreateDispatch(CreateDispatchRequest) returns (CreateDispatchResponse);
+  rpc RegenerateTurn(RegenerateTurnRequest) returns (RegenerateTurnResponse);
+  rpc CancelTurn(CancelTurnRequest) returns (CancelTurnResponse);
+  rpc CancelDispatch(CancelDispatchRequest) returns (CancelDispatchResponse);
+  rpc GetTurn(GetTurnRequest) returns (GetTurnResponse);
+  rpc GetDispatch(GetDispatchRequest) returns (GetDispatchResponse);
+  rpc ListTurns(ListTurnsRequest) returns (ListTurnsResponse);
+  rpc ListDispatches(ListDispatchesRequest) returns (ListDispatchesResponse);
+  rpc SetAnnotation(SetAnnotationRequest) returns (SetAnnotationResponse);
+  rpc ListAnnotations(ListAnnotationsRequest) returns (ListAnnotationsResponse);
+  rpc SetReadCursor(SetReadCursorRequest) returns (SetReadCursorResponse);
+  rpc ListReadCursors(ListReadCursorsRequest) returns (ListReadCursorsResponse);
+}
+
+message OpenConversationSnapshotRequest {
+  string space_uid = 1;
+}
+
+message OpenConversationSnapshotResponse {
+  string snapshot_cursor = 1;
+  uint64 as_of_seq = 2;
+}
+
+message CreateThreadRequest {
+  string space_uid = 1;
+  string title = 2;
+  optional string origin_turn_uid = 3;
+  string idempotency_key = 4;
+}
+
+message CreateThreadResponse {
+  Thread thread = 1;
+}
+
+message GetThreadRequest {
+  string thread_uid = 1;
+}
+
+message GetThreadResponse {
+  Thread thread = 1;
+}
+
+message ListThreadsRequest {
+  string space_uid = 1;
+  uint32 limit = 2;
+  optional string cursor = 3;
+  repeated ThreadStatus statuses = 4;
+  optional string snapshot_cursor = 5;
+}
+
+message ListThreadsResponse {
+  repeated Thread threads = 1;
+  optional string next_cursor = 2;
+  uint64 as_of_seq = 3;
+}
+
+message UpdateThreadRequest {
+  string thread_uid = 1;
+  optional string title = 2;
+  optional ThreadStatus status = 3;
+}
+
+message UpdateThreadResponse {
+  Thread thread = 1;
+}
+
+message CreateDispatchRequest {
+  string space_uid = 1;
+  string thread_uid = 2;
+  repeated ContentPart parts = 3;
+  // Empty creates a zero-target note dispatch.
+  repeated string target_participant_uids = 4;
+  optional string reply_to_turn_uid = 5;
+  string idempotency_key = 6;
+  optional ExecutionOverrides execution_overrides = 7;
+  optional string autonomy_session_uid = 8;
+  optional DispatchUsageCaps usage_caps = 9;
+}
+
+message CreateDispatchResponse {
+  Dispatch dispatch = 1;
+}
+
+message RegenerateTurnRequest {
+  string reply_to_turn_uid = 1;
+  // Empty reuses the original Dispatch target set.
+  repeated string target_participant_uids = 2;
+  string idempotency_key = 3;
+  optional ExecutionOverrides execution_overrides = 4;
+  optional string autonomy_session_uid = 5;
+  optional DispatchUsageCaps usage_caps = 6;
+}
+
+message RegenerateTurnResponse {
+  Dispatch dispatch = 1;
+}
+
+message CancelTurnRequest {
+  string turn_uid = 1;
+}
+
+message CancelTurnResponse {
+  Turn turn = 1;
+}
+
+message CancelDispatchRequest {
+  string dispatch_uid = 1;
+  // Empty selects every non-terminal target.
+  repeated string target_participant_uids = 2;
+}
+
+message CancelDispatchResponse {
+  Dispatch dispatch = 1;
+}
+
+message GetTurnRequest {
+  string turn_uid = 1;
+}
+
+message GetTurnResponse {
+  TurnView turn = 1;
+}
+
+message GetDispatchRequest {
+  string dispatch_uid = 1;
+}
+
+message GetDispatchResponse {
+  Dispatch dispatch = 1;
+}
+
+// One immutable Turn plus its current active annotation state.
+message TurnView {
+  Turn turn = 1;
+  repeated Annotation annotations = 2;
+}
+
+message ListTurnsRequest {
+  enum ListOrder {
+    LIST_ORDER_UNSPECIFIED = 0;
+    LIST_ORDER_ASC = 1;
+    LIST_ORDER_DESC = 2;
+  }
+
+  string space_uid = 1;
+  uint32 limit = 2;
+  optional string cursor = 3;
+  ListOrder order = 4;
+  optional string participant_uid = 5;
+  optional string dispatch_uid = 6;
+  optional string root_turn_uid = 7;
+  repeated TurnStatus statuses = 8;
+  optional AnnotationKind annotated_with = 9;
+  optional string thread_uid = 10;
+  optional string snapshot_cursor = 11;
+}
+
+message ListTurnsResponse {
+  repeated TurnView turns = 1;
+  optional string next_cursor = 2;
+  uint64 as_of_seq = 3;
+}
+
+message ListDispatchesRequest {
+  string space_uid = 1;
+  uint32 limit = 2;
+  optional string cursor = 3;
+  repeated DispatchStatus statuses = 4;
+  optional string thread_uid = 5;
+  optional string snapshot_cursor = 6;
+}
+
+message ListDispatchesResponse {
+  repeated Dispatch dispatches = 1;
+  optional string next_cursor = 2;
+  uint64 as_of_seq = 3;
+}
+
+message SetAnnotationRequest {
+  string turn_uid = 1;
+  AnnotationKind kind = 2;
+  bool active = 3;
+  optional string reaction = 4;
+}
+
+message SetAnnotationResponse {
+  repeated Annotation annotations = 1;
+}
+
+message ListAnnotationsRequest {
+  string space_uid = 1;
+  uint32 limit = 2;
+  optional string cursor = 3;
+  optional AnnotationKind kind = 4;
+  optional string participant_uid = 5;
+  optional string turn_uid = 6;
+  optional string snapshot_cursor = 7;
+}
+
+message ListAnnotationsResponse {
+  repeated Annotation annotations = 1;
+  optional string next_cursor = 2;
+  uint64 as_of_seq = 3;
+}
+
+message SetReadCursorRequest {
+  string space_uid = 1;
+  string thread_uid = 2;
+  uint64 seen_seq = 3;
+}
+
+message SetReadCursorResponse {
+  ReadCursor cursor = 1;
+}
+
+message ListReadCursorsRequest {
+  string space_uid = 1;
+  optional string thread_uid = 2;
+  uint32 limit = 3;
+  optional string cursor = 4;
+}
+
+message ListReadCursorsResponse {
+  repeated ReadCursor cursors = 1;
+  optional string next_cursor = 2;
+}

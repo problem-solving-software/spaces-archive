@@ -1,0 +1,17 @@
+{
+  "type": "test_changesetapplyresultpayload",
+  "id": "msg-changesetapplyresultpayload-001",
+  "ts": "2026-03-13T22:07:19.235Z",
+  "payload": {
+    "changeSetId": "sample-changeSetId",
+    "adapter": "filesystem",
+    "appliedPaths": [
+      "sample-appliedPaths"
+    ],
+    "rollbackPath": "sample-rollbackPath",
+    "git": null,
+    "commitMessage": "sample-commitMessage",
+    "commitHash": "sample-commitHash",
+    "warning": "sample-warning"
+  }
+}

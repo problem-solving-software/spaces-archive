@@ -1,0 +1,169 @@
+syntax = "proto3";
+
+package spaces.v1;
+
+import "google/protobuf/timestamp.proto";
+import "spaces/v1/error.proto";
+
+// Semantic identity for Voice-domain errors carried in spaces.v1.Error.details.
+// Error.retryable remains the sole retry authority.
+enum VoiceFailureReason {
+  VOICE_FAILURE_REASON_UNSPECIFIED = 0;
+  VOICE_FAILURE_REASON_PERMISSION_REQUIRED = 1;
+  VOICE_FAILURE_REASON_CAPTURE_LIMIT_EXCEEDED = 2;
+  VOICE_FAILURE_REASON_AUDIO_ROUTE_UNAVAILABLE = 3;
+  VOICE_FAILURE_REASON_TRANSCRIPTION_FAILED = 4;
+  VOICE_FAILURE_REASON_EMPTY_TRANSCRIPT = 5;
+  VOICE_FAILURE_REASON_ROUTE_CONFIRMATION_REQUIRED = 6;
+  VOICE_FAILURE_REASON_ROUTE_ANCHOR_REQUIRED = 7;
+  VOICE_FAILURE_REASON_ROUTE_INVALID = 8;
+  VOICE_FAILURE_REASON_CALL_ALREADY_COMMITTED = 9;
+  VOICE_FAILURE_REASON_RAW_AUDIO_EXPIRED = 10;
+  VOICE_FAILURE_REASON_HANDOFF_INVALID = 11;
+  VOICE_FAILURE_REASON_PLAYBACK_INTERRUPTED = 12;
+}
+
+message VoiceFailure {
+  VoiceFailureReason reason = 1;
+}
+
+enum VoiceCallState {
+  VOICE_CALL_STATE_UNSPECIFIED = 0;
+  VOICE_CALL_STATE_CAPTURING = 1;
+  VOICE_CALL_STATE_FINALIZING = 2;
+  VOICE_CALL_STATE_AWAITING_ROUTE = 3;
+  reserved 4; // Offline queueing is Client-local, never a Host VoiceCall state.
+  VOICE_CALL_STATE_COMMITTING = 5;
+  VOICE_CALL_STATE_COMMITTED = 6;
+  VOICE_CALL_STATE_COMPLETED = 7;
+  VOICE_CALL_STATE_CANCELLED = 8;
+  VOICE_CALL_STATE_FAILED = 9;
+}
+
+enum VoiceRouteKind {
+  VOICE_ROUTE_KIND_UNSPECIFIED = 0;
+  VOICE_ROUTE_KIND_NOTE = 1;
+  VOICE_ROUTE_KIND_DISPATCH = 2;
+  VOICE_ROUTE_KIND_CONCIERGE = 3;
+}
+
+enum VoiceSourceSurface {
+  VOICE_SOURCE_SURFACE_UNSPECIFIED = 0;
+  VOICE_SOURCE_SURFACE_APP = 1;
+  VOICE_SOURCE_SURFACE_GLOBAL_SHORTCUT = 2;
+  VOICE_SOURCE_SURFACE_APP_SHORTCUT = 3;
+  VOICE_SOURCE_SURFACE_ACTION_BUTTON = 4;
+  VOICE_SOURCE_SURFACE_SHARE_SHEET = 5;
+  VOICE_SOURCE_SURFACE_WATCH = 6;
+}
+
+message VoiceRoute {
+  VoiceRouteKind kind = 1;
+  string space_uid = 2;
+  string thread_uid = 3;
+  repeated string target_participant_uids = 4;
+  optional string reply_to_turn_uid = 5;
+}
+
+message VoiceRouteCandidate {
+  string option_key = 1;
+  VoiceRoute route = 2;
+  string label = 3;
+  string reason = 4; // free-form: bounded human-readable route rationale
+  bytes candidate_sha256 = 5;
+}
+
+message VoiceRouteConfirmation {
+  string call_uid = 1;
+  repeated VoiceRouteCandidate candidates = 2;
+  bytes candidate_set_sha256 = 3;
+}
+
+message VoiceCaptureProvenance {
+  string originating_client_uid = 1;
+  optional string watch_client_uid = 2;
+  VoiceSourceSurface source_surface = 3;
+  string transcription_engine_ref = 4;
+  bool transcription_fallback_used = 5;
+  optional string audio_route_ref = 6;
+}
+
+message VoiceCall {
+  string call_uid = 1;
+  string principal_uid = 2;
+  string participant_uid = 3;
+  VoiceCallState state = 4;
+  VoiceCaptureProvenance provenance = 5;
+  optional VoiceRoute route = 6;
+  optional string routing_ask_uid = 7;
+  optional string dispatch_uid = 8;
+  optional string input_turn_uid = 9;
+  optional string voice_memo_artifact_uid = 10;
+  string capture_idempotency_key = 11;
+  google.protobuf.Timestamp created_at = 12;
+  google.protobuf.Timestamp updated_at = 13;
+  optional Error error = 14;
+  optional string routing_anchor_space_uid = 15;
+  optional string routing_anchor_thread_uid = 16;
+}
+
+message VoiceLimits {
+  uint64 max_capture_duration_ms = 1;
+  uint64 max_raw_audio_bytes = 2;
+  uint64 max_offline_audio_retention_ms = 3;
+  uint64 max_final_transcript_bytes = 4;
+  uint32 max_route_candidate_count = 5;
+  uint32 max_spoken_text_scalar_count = 6;
+  uint64 max_streamed_audio_bytes = 7;
+  uint64 max_streamed_audio_duration_ms = 8;
+}
+
+enum SpeechDelivery {
+  SPEECH_DELIVERY_UNSPECIFIED = 0;
+  SPEECH_DELIVERY_SILENT = 1;
+  SPEECH_DELIVERY_LOCAL_SYNTHESIS = 2;
+  SPEECH_DELIVERY_STREAMED_AUDIO = 3;
+}
+
+message SpeechContext {
+  string output_client_uid = 1;
+  bool private_audio_route = 2;
+  bool silent_preference = 3;
+  bool assistive_audio_active = 4;
+  uint32 requested_max_spoken_scalar_count = 5;
+  string language_tag = 6;
+  optional string local_voice_ref = 7;
+}
+
+message SpeechPlan {
+  string call_uid = 1;
+  string source_turn_uid = 2;
+  SpeechDelivery delivery = 3;
+  string spoken_text = 4;
+  google.protobuf.Timestamp expires_at = 5;
+  bool full_result_visual = 6;
+  string language_tag = 7;
+  optional string voice_ref = 8;
+}
+
+message VoiceEvent {
+  oneof event {
+    SpeechStarted speech_started = 1;
+    VoiceAudioChunk audio = 2;
+    SpeechEnded speech_ended = 3;
+  }
+}
+
+message SpeechStarted {
+  SpeechPlan plan = 1;
+  string media_type = 2; // registry: IANA media types
+}
+
+message VoiceAudioChunk {
+  bytes data = 1;
+}
+
+message SpeechEnded {
+  string reason_ref = 1;
+  optional Error error = 2;
+}

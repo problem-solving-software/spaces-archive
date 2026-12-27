@@ -1,0 +1,77 @@
+syntax = "proto3";
+package spaces.v1;
+
+import "spaces/v1/conversation_types.proto";
+
+service AskService {
+  rpc RaiseAsk(RaiseAskRequest) returns (RaiseAskResponse);
+  rpc AnswerAsk(AnswerAskRequest) returns (AnswerAskResponse);
+  rpc CancelAsk(CancelAskRequest) returns (CancelAskResponse);
+  rpc GetAsk(GetAskRequest) returns (GetAskResponse);
+  rpc ListAsks(ListAsksRequest) returns (ListAsksResponse);
+}
+
+message RaiseAskRequest {
+  string space_uid = 2;
+  optional string turn_uid = 4;
+  optional string dispatch_uid = 5;
+  AskKind kind = 6;
+  string prompt = 8;
+  string body = 9;
+  repeated AskOption options = 10;
+  bool allows_free_text = 11;
+  optional string default_option_key = 12;
+  optional uint64 timeout_ms = 13;
+  AskExpiryBehavior expiry_behavior = 14;
+  AnswerCommitMode commit_mode = 16;
+  oneof detail {
+    ApprovalDetail approval = 20;
+    BudgetDetail budget = 21;
+    ExtensionDetail extension = 99;
+  }
+  string thread_uid = 33;
+  string idempotency_key = 100;
+}
+message RaiseAskResponse {
+  Ask ask = 1;
+}
+message AnswerAskRequest {
+  string ask_uid = 1;
+  optional string selected_option_key = 2;
+  optional string text = 3;
+  string idempotency_key = 4;
+  oneof detail {
+    GrantAnswerDetail grant = 10;
+    AutonomyAnswerDetail autonomy = 11;
+  }
+}
+message AnswerAskResponse {
+  Ask ask = 1;
+}
+message CancelAskRequest {
+  string ask_uid = 1;
+  string reason = 2; // registry: superseded, turn_cancelled, dispatch_cancelled, agent_detached
+  optional string superseded_by_ask_uid = 3;
+  string idempotency_key = 4;
+}
+message CancelAskResponse {
+  Ask ask = 1;
+}
+message GetAskRequest {
+  string ask_uid = 1;
+}
+message GetAskResponse {
+  Ask ask = 1;
+}
+message ListAsksRequest {
+  repeated string space_uids = 1;
+  repeated AskState states = 2;
+  string cursor = 3;
+  uint32 limit = 4;
+  optional string snapshot_cursor = 5;
+}
+message ListAsksResponse {
+  repeated Ask asks = 1;
+  string next_cursor = 2;
+  map<string, uint64> as_of_seq_by_space_uid = 3;
+}

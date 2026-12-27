@@ -1,0 +1,6 @@
+{
+  "apiVersion": "sample-apiVersion",
+  "spaceId": "sample-spaceId",
+  "mode": "read_only",
+  "expiresInSeconds": 3.14
+}

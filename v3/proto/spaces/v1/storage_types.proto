@@ -1,0 +1,201 @@
+syntax = "proto3";
+package spaces.v1;
+
+import "google/protobuf/timestamp.proto";
+import "spaces/v1/conversation_types.proto";
+import "spaces/v1/session.proto";
+
+enum ArtifactKind {
+  ARTIFACT_KIND_UNSPECIFIED = 0;
+  ARTIFACT_KIND_FILE = 1;
+  ARTIFACT_KIND_DOCUMENT = 2;
+  ARTIFACT_KIND_IMAGE = 3;
+  ARTIFACT_KIND_AUDIO = 4;
+  ARTIFACT_KIND_VIDEO = 5;
+  ARTIFACT_KIND_DATA = 6;
+  ARTIFACT_KIND_PATCH = 7;
+  ARTIFACT_KIND_LOG = 8;
+  ARTIFACT_KIND_ARCHIVE = 9;
+}
+message Artifact {
+  string artifact_uid = 1;
+  string space_uid = 2;
+  ArtifactKind kind = 3;
+  string name = 4;
+  string description = 5;
+  uint32 latest_version = 6;
+  string created_by_participant_uid = 7;
+  google.protobuf.Timestamp created_at = 8;
+  optional google.protobuf.Timestamp archived_at = 9;
+}
+message ArtifactVersion {
+  string artifact_uid = 1;
+  uint32 version = 2;
+  string media_type = 3; // registry: IANA media type
+  bytes content_sha256 = 4;
+  uint64 size_bytes = 5;
+  optional string turn_uid = 6;
+  optional string dispatch_uid = 7;
+  string created_by_participant_uid = 8;
+  google.protobuf.Timestamp created_at = 9;
+  optional string origin_path = 10;
+  bool content_evicted = 11;
+}
+message StoreStatus {
+  string space_uid = 1;
+  uint64 used_bytes = 2;
+  optional uint64 quota_bytes = 3;
+  uint64 max_artifact_bytes = 4;
+  uint64 chunk_size_bytes = 5;
+}
+enum MemoryEntryKind {
+  MEMORY_ENTRY_KIND_UNSPECIFIED = 0;
+  MEMORY_ENTRY_KIND_NOTE = 1;
+  MEMORY_ENTRY_KIND_INSTRUCTION = 2;
+  MEMORY_ENTRY_KIND_FACT = 3;
+  MEMORY_ENTRY_KIND_SUMMARY = 4;
+  MEMORY_ENTRY_KIND_REFERENCE = 5;
+}
+message MemoryEntry {
+  string memory_entry_uid = 1;
+  string space_uid = 2;
+  MemoryEntryKind kind = 3;
+  repeated ContentPart parts = 4;
+  repeated string tags = 5;
+  optional string key = 6;
+  optional string supersedes_memory_entry_uid = 7;
+  string created_by_participant_uid = 8;
+  google.protobuf.Timestamp created_at = 9;
+  optional google.protobuf.Timestamp expires_at = 10;
+  optional google.protobuf.Timestamp archived_at = 11;
+  optional string superseded_by_memory_entry_uid = 12;
+}
+enum TransferDirection {
+  TRANSFER_DIRECTION_UNSPECIFIED = 0;
+  TRANSFER_DIRECTION_DOWNLOAD = 1;
+  TRANSFER_DIRECTION_UPLOAD = 2;
+}
+enum TransferState {
+  TRANSFER_STATE_UNSPECIFIED = 0;
+  TRANSFER_STATE_OPEN = 1;
+  TRANSFER_STATE_COMPLETE = 2;
+  TRANSFER_STATE_FAILED = 3;
+}
+message Transfer {
+  string transfer_uid = 1;
+  TransferDirection direction = 2;
+  TransferState state = 3;
+  uint64 size_bytes = 4;
+  bytes content_sha256 = 5;
+  uint64 chunk_size_bytes = 6;
+  uint64 chunk_count = 7;
+  uint64 committed_chunk_count = 8;
+  google.protobuf.Timestamp expires_at = 9;
+}
+message TransferChunk {
+  uint64 chunk_index = 1;
+  bytes data = 2;
+}
+message MemoryEntryArchived {
+  enum ArchiveReason {
+    ARCHIVE_REASON_UNSPECIFIED = 0;
+    ARCHIVE_REASON_REQUESTED = 1;
+    ARCHIVE_REASON_EXPIRED = 2;
+    ARCHIVE_REASON_IMPORTED = 3; // restoration when the source reason did not travel
+  }
+  string memory_entry_uid = 1;
+  ArchiveReason reason = 2;
+}
+message ArtifactArchived {
+  string artifact_uid = 1;
+}
+message ArtifactContentEvicted {
+  string artifact_uid = 1;
+  uint32 version = 2;
+}
+message MemoryEvent {
+  oneof event {
+    MemoryEntry entry_created = 1;
+    MemoryEntryArchived entry_archived = 2;
+    Artifact artifact_created = 3;
+    ArtifactVersion artifact_version_added = 4;
+    ArtifactArchived artifact_archived = 5;
+    ArtifactContentEvicted artifact_content_evicted = 6;
+  }
+}
+message BundleRecordDigest {
+  enum BundleRecordKind {
+    BUNDLE_RECORD_KIND_UNSPECIFIED = 0;
+    BUNDLE_RECORD_KIND_SPACE = 1;
+    BUNDLE_RECORD_KIND_THREAD = 2;
+    BUNDLE_RECORD_KIND_PARTICIPANT = 3;
+    BUNDLE_RECORD_KIND_DISPATCH = 4;
+    BUNDLE_RECORD_KIND_TURN = 5; // created_at then turn_uid canonical order
+    BUNDLE_RECORD_KIND_ANNOTATION = 6;
+    BUNDLE_RECORD_KIND_MEMORY_ENTRY = 7;
+    BUNDLE_RECORD_KIND_ARTIFACT = 8;
+    BUNDLE_RECORD_KIND_CONTENT_BLOB = 9;
+  }
+  BundleRecordKind kind = 1;
+  bytes sha256 = 2;
+  uint64 size_bytes = 3;
+}
+// Canonical body record for BUNDLE_RECORD_KIND_ARTIFACT. The Artifact identity
+// and its complete immutable version chain travel as one digest-bound record;
+// version origin_path is cleared for export (spec 11 section 5.5.1).
+message BundleArtifactRecord {
+  Artifact artifact = 1;
+  repeated ArtifactVersion versions = 2;
+}
+message BundleManifest {
+  uint32 bundle_format_version = 1;
+  string space_uid = 2;
+  string exporting_host_uid = 3;
+  PublicSigningKey exporting_host_key = 4;
+  google.protobuf.Timestamp exported_at = 5;
+  repeated BundleRecordDigest records = 6;
+}
+message BundleSignature {
+  SigningAlgorithm algorithm = 1;
+  bytes signing_key_fingerprint_sha256 = 2;
+  bytes signature = 3;
+}
+message BundleRecipient {
+  string hpke_suite_ref = 1;
+  bytes recipient_public_key = 2;
+  bytes recipient_key_fingerprint_sha256 = 3;
+}
+message BundleEncryptionHeader {
+  uint32 envelope_version = 1;
+  string hpke_suite_ref = 2;
+  bytes recipient_key_fingerprint_sha256 = 3;
+  bytes encapsulated_key = 4;
+  bytes wrapped_content_key = 5;
+  bytes nonce_prefix = 6;
+  uint32 plaintext_chunk_size_bytes = 7;
+  uint64 plaintext_size_bytes = 8;
+}
+message LocalPlaintextBackup {
+  string confirmation_ref = 1;
+}
+message QuotaExceeded {
+  string space_uid = 1;
+  uint64 quota_bytes = 2;
+  uint64 used_bytes = 3;
+  uint64 requested_bytes = 4;
+}
+message ContentEvicted {
+  string artifact_uid = 1;
+  uint32 version = 2;
+}
+message IntegrityViolation {
+  bytes expected_sha256 = 1;
+  bytes actual_sha256 = 2;
+  uint64 expected_size_bytes = 3;
+  uint64 actual_size_bytes = 4;
+}
+message UntrustedBundle {
+  bytes signing_key_fingerprint_sha256 = 1;
+  string space_uid = 2;
+  uint64 record_count = 3;
+}

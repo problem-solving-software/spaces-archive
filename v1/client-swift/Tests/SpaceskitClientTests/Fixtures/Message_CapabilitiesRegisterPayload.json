@@ -1,0 +1,18 @@
+{
+  "type": "test_capabilitiesregisterpayload",
+  "id": "msg-capabilitiesregisterpayload-001",
+  "ts": "2026-03-13T22:07:19.236Z",
+  "payload": {
+    "providers": [
+      {
+        "id": "sample-id",
+        "name": "sample-name",
+        "source": "adapter",
+        "capabilityType": "sample-capabilityType",
+        "operations": [
+          "sample-operations"
+        ]
+      }
+    ]
+  }
+}

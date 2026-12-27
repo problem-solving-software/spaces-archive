@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "request_agent_turn_ask": {
+    "type": "spaces.v1.RequestAgentTurnAskRequest",
+    "binary_hex": "0a0865786c5f7465737410071a2f0801120d43686f6f73652061207061746822140a08636f6e74696e75651208436f6e74696e7565280138e0d4034001220c776f726b65722d61736b2d31"
+  }
+}

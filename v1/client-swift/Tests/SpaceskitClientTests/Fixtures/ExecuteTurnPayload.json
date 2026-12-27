@@ -1,0 +1,12 @@
+{
+  "spaceUid": "sample-spaceUid",
+  "input": "sample-input",
+  "targetAgentId": "sample-targetAgentId",
+  "targetAgentIds": [
+    "sample-targetAgentIds"
+  ],
+  "replyToTurnId": "sample-replyToTurnId",
+  "conversationTopology": "direct",
+  "mode": "ask",
+  "effort": "low"
+}

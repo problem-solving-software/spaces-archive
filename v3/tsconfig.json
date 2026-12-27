@@ -1,0 +1,30 @@
+{
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "exactOptionalPropertyTypes": true,
+    "forceConsistentCasingInFileNames": true,
+    "module": "Preserve",
+    "moduleDetection": "force",
+    "noEmit": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "strict": true,
+    "target": "ES2024",
+    "types": ["bun"]
+  },
+  "include": [
+    "cli/**/*.ts",
+    "conformance/**/*.ts",
+    "host/**/*.ts",
+    "scripts/**/*.ts",
+    "app/scripts/**/*.ts",
+    "sdk/ts/**/*.ts",
+    "shared/**/*.ts",
+    "tests/**/*.ts",
+    "worker/**/*.ts"
+  ]
+}

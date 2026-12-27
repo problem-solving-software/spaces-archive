@@ -1,0 +1,11 @@
+{
+  "fixture_purpose": "test-only canonical persistent harness context; contains no credentials or private key material",
+  "input_turn_uid": "trn_input_vector",
+  "turn_uid": "trn_input_vector",
+  "participant_uid": "prt_owner_vector",
+  "thread_uid": "thr_vector",
+  "space_uid": "spc_vector",
+  "text": "Test-only context",
+  "canonical_binary_hex": "0a1074726e5f696e7075745f766563746f7212550a1074726e5f696e7075745f766563746f7212107072745f6f776e65725f766563746f721a1712150a130a11546573742d6f6e6c7920636f6e74657874220a7468725f766563746f722a0a7370635f766563746f72",
+  "canonical_sha256_hex": "49f50fce1f22b0e6b1413f8fc0a29c7f9144134c76906df5c796f863e96c779f"
+}

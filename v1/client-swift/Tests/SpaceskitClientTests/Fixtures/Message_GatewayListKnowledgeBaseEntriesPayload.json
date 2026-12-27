@@ -1,0 +1,17 @@
+{
+  "type": "test_gatewaylistknowledgebaseentriespayload",
+  "id": "msg-gatewaylistknowledgebaseentriespayload-001",
+  "ts": "2026-03-13T22:07:19.235Z",
+  "payload": {
+    "apiVersion": "sample-apiVersion",
+    "spaceId": "sample-spaceId",
+    "query": "sample-query",
+    "tags": [
+      "sample-tags"
+    ],
+    "kinds": [
+      "web"
+    ],
+    "limit": 3.14
+  }
+}

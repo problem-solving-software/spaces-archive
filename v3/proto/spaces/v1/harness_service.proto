@@ -1,0 +1,93 @@
+syntax = "proto3";
+package spaces.v1;
+
+import "google/protobuf/timestamp.proto";
+import "spaces/v1/execution_types.proto";
+
+service HarnessService {
+  rpc ListHarnesses(ListHarnessesRequest) returns (ListHarnessesResponse);
+  rpc ProbeHarness(ProbeHarnessRequest) returns (ProbeHarnessResponse);
+  rpc BeginHarnessAuthentication(BeginHarnessAuthenticationRequest) returns (BeginHarnessAuthenticationResponse);
+  rpc CancelHarnessAuthentication(CancelHarnessAuthenticationRequest) returns (CancelHarnessAuthenticationResponse);
+  rpc SetHarnessAccountSource(SetHarnessAccountSourceRequest) returns (SetHarnessAccountSourceResponse);
+}
+service AgentExecutionService {
+  rpc ListAgentSessions(ListAgentSessionsRequest) returns (ListAgentSessionsResponse);
+  rpc GetAgentSession(GetAgentSessionRequest) returns (GetAgentSessionResponse);
+  rpc InterruptAgentSession(InterruptAgentSessionRequest) returns (InterruptAgentSessionResponse);
+  rpc ForkAgentSession(ForkAgentSessionRequest) returns (ForkAgentSessionResponse);
+}
+message ListHarnessesRequest {
+  uint32 limit = 1;
+  optional string cursor = 2;
+}
+message ListHarnessesResponse {
+  repeated HarnessDescriptor harnesses = 1;
+  optional string next_cursor = 2;
+  reserved 3;
+}
+message ProbeHarnessRequest {
+  string harness_ref = 1;
+}
+message ProbeHarnessResponse {
+  HarnessDescriptor harness = 1;
+}
+message BeginHarnessAuthenticationRequest {
+  string harness_ref = 1;
+  string mode_ref = 2; // registry: harness authentication mode
+  string idempotency_key = 3;
+}
+message BeginHarnessAuthenticationResponse {
+  string authentication_ref = 1;
+  optional string authorization_url = 2;
+  optional string user_code = 3;
+  google.protobuf.Timestamp expires_at = 4;
+}
+message CancelHarnessAuthenticationRequest {
+  string harness_ref = 1;
+  string authentication_ref = 2; // foreign Worker-adapter flow reference; never a provider login id
+}
+message CancelHarnessAuthenticationResponse {
+  HarnessDescriptor harness = 1;
+}
+message SetHarnessAccountSourceRequest {
+  string harness_ref = 1;
+  string account_source_ref = 2;
+  string idempotency_key = 3;
+}
+message SetHarnessAccountSourceResponse {
+  HarnessDescriptor harness = 1;
+}
+message ListAgentSessionsRequest {
+  optional string space_uid = 1;
+  optional string thread_uid = 2;
+  optional AgentSessionState state = 3;
+  uint32 limit = 4;
+  optional string cursor = 5;
+}
+message ListAgentSessionsResponse {
+  repeated AgentSession agent_sessions = 1;
+  optional string next_cursor = 2;
+  reserved 3;
+}
+message GetAgentSessionRequest {
+  string agent_session_uid = 1;
+}
+message GetAgentSessionResponse {
+  AgentSession agent_session = 1;
+}
+message InterruptAgentSessionRequest {
+  string agent_session_uid = 1;
+  string reason = 2; // free-form: human-readable interruption reason
+}
+message InterruptAgentSessionResponse {
+  AgentSession agent_session = 1;
+}
+message ForkAgentSessionRequest {
+  string agent_session_uid = 1;
+  string target_thread_uid = 2;
+  string idempotency_key = 3;
+}
+message ForkAgentSessionResponse {
+  AgentSession agent_session = 1;
+}

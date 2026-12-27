@@ -1,0 +1,305 @@
+{
+  "encoding": "spaces.canonical-proto.v1",
+  "vectors": [
+    {
+      "name": "server-hello",
+      "type": "spaces.v1.ServerHello",
+      "message": {
+        "host_uid": "host_018f0e7e2a0b7cc09f3b4d5e6f708201",
+        "host_display_name": "Atlas",
+        "max_revision": 1,
+        "min_revision": 1,
+        "capabilities": [
+          {
+            "name": "spaces.core",
+            "version": 1,
+            "streams": [
+              {
+                "kind": "STREAM_KIND_SPACE_LEDGER",
+                "delivery_class": "STREAM_DELIVERY_CLASS_LOSSLESS",
+                "retention_floor": {
+                  "mode": "STREAM_RETENTION_MODE_COMPLETE_HISTORY",
+                  "minimum_events": "0",
+                  "minimum_bytes": "0"
+                },
+                "max_queue_events": 128,
+                "max_queue_bytes": "1048576"
+              }
+            ],
+            "limits": { "max_page_size": "100" }
+          }
+        ],
+        "auth_challenge": {
+          "hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        },
+        "limits": {
+          "max_frame_bytes": 1048576,
+          "ping_interval": { "seconds": "20", "nanos": 0 },
+          "handshake_deadline": { "seconds": "5", "nanos": 0 },
+          "max_inflight_requests": 32,
+          "max_subscriptions": 8
+        },
+        "auth_signing_algorithms": [
+          "SIGNING_ALGORITHM_ED25519",
+          "SIGNING_ALGORITHM_P256_SHA256"
+        ],
+        "host_signing_key": {
+          "algorithm": "SIGNING_ALGORITHM_ED25519",
+          "public_key": {
+            "hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+          }
+        }
+      },
+      "canonical_binary_hex": "0a25686f73745f3031386630653765326130623763633039663362346435653666373038323031120541746c6173180120012a330a0b7370616365732e636f726510011a0f080110011a0208012080012880804022110a0d6d61785f706167655f73697a6510643220000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f3a1008808040120208141a02080520202808420201024a2408011220000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    },
+    {
+      "name": "client-hello",
+      "type": "spaces.v1.ClientHello",
+      "message": {
+        "revision": 1,
+        "client": {
+          "client_type": "spaces-cli",
+          "client_version": "1.2.3"
+        },
+        "requested_capabilities": [
+          { "name": "spaces.core", "version": 1 }
+        ],
+        "auth": {
+          "key_proof": {
+            "principal_key": {
+              "algorithm": "SIGNING_ALGORITHM_ED25519",
+              "public_key": {
+                "hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
+              }
+            },
+            "signature": {
+              "hex": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f"
+            }
+          }
+        }
+      },
+      "canonical_binary_hex": "080112130a0a7370616365732d636c691205312e322e331a0f0a0b7370616365732e636f72651001226a0a680a2408011220202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f1240404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f"
+    },
+    {
+      "name": "welcome",
+      "type": "spaces.v1.Welcome",
+      "message": {
+        "session_uid": "ses_018f0e7e2a0b7cc09f3b4d5e6f708202",
+        "revision": 1,
+        "principal": {
+          "principal_uid": "pri_018f0e7e2a0b7cc09f3b4d5e6f708203",
+          "kind": "PRINCIPAL_KIND_HUMAN",
+          "display_name": "Fixture Owner"
+        },
+        "granted_capabilities": [
+          {
+            "name": "spaces.core",
+            "version": 1,
+            "streams": [
+              {
+                "kind": "STREAM_KIND_SPACE_LEDGER",
+                "delivery_class": "STREAM_DELIVERY_CLASS_LOSSLESS",
+                "retention_floor": {
+                  "mode": "STREAM_RETENTION_MODE_COMPLETE_HISTORY",
+                  "minimum_events": "0",
+                  "minimum_bytes": "0"
+                },
+                "max_queue_events": 128,
+                "max_queue_bytes": "1048576"
+              }
+            ],
+            "limits": { "max_page_size": "100" }
+          }
+        ],
+        "limits": {
+          "max_frame_bytes": 1048576,
+          "ping_interval": { "seconds": "20", "nanos": 0 },
+          "handshake_deadline": { "seconds": "5", "nanos": 0 },
+          "max_inflight_requests": 32,
+          "max_subscriptions": 8
+        }
+      },
+      "canonical_binary_hex": "0a247365735f303138663065376532613062376363303966336234643565366637303832303210011a370a247072695f303138663065376532613062376363303966336234643565366637303832303310011a0d46697874757265204f776e657222330a0b7370616365732e636f726510011a0f080110011a0208012080012880804022110a0d6d61785f706167655f73697a6510642a1008808040120208141a02080520202808"
+    },
+    {
+      "name": "request-get-space",
+      "type": "spaces.v1.Request",
+      "message": {
+        "request_uid": "req_018f0e7e2a0b7cc09f3b4d5e6f708204",
+        "method": "spaces.v1.SpaceService.GetSpace",
+        "payload": {
+          "type_url": "type.googleapis.com/spaces.v1.GetSpaceRequest",
+          "value": {
+            "hex": "0a247370635f3031386630653765326130623763633039663362346435653666373038323035"
+          }
+        },
+        "deadline": { "seconds": "3", "nanos": 250000000 }
+      },
+      "canonical_binary_hex": "0a247265715f3031386630653765326130623763633039663362346435653666373038323034121f7370616365732e76312e5370616365536572766963652e47657453706163651a570a2d747970652e676f6f676c65617069732e636f6d2f7370616365732e76312e47657453706163655265717565737412260a247370635f3031386630653765326130623763633039663362346435653666373038323035220708031080e59a77"
+    },
+    {
+      "name": "response-success",
+      "type": "spaces.v1.Response",
+      "message": {
+        "request_uid": "req_018f0e7e2a0b7cc09f3b4d5e6f708204",
+        "payload": {
+          "type_url": "type.googleapis.com/spaces.v1.GetSpaceResponse",
+          "value": {
+            "hex": "0a90010a247370635f3031386630653765326130623763633039663362346435653666373038323035120a5265706c6179204c6162180122247468725f30313866306537653261306237636330396633623464356536663730383230372a247072745f303138663065376532613062376363303966336234643565366637303832303632060884e9cfaa063a0608b6e9cfaa06"
+          }
+        }
+      },
+      "canonical_binary_hex": "0a247265715f303138663065376532613062376363303966336234643565366637303832303412c6010a2e747970652e676f6f676c65617069732e636f6d2f7370616365732e76312e4765745370616365526573706f6e73651293010a90010a247370635f3031386630653765326130623763633039663362346435653666373038323035120a5265706c6179204c6162180122247468725f30313866306537653261306237636330396633623464356536663730383230372a247072745f303138663065376532613062376363303966336234643565366637303832303632060884e9cfaa063a0608b6e9cfaa06"
+    },
+    {
+      "name": "response-retryable-error",
+      "type": "spaces.v1.Response",
+      "message": {
+        "request_uid": "req_018f0e7e2a0b7cc09f3b4d5e6f708208",
+        "error": {
+          "code": "ERROR_CODE_UNAVAILABLE",
+          "message": "host restarting",
+          "retryable": true,
+          "retry_after": { "seconds": "2", "nanos": 500000000 },
+          "details": []
+        }
+      },
+      "canonical_binary_hex": "0a247265715f30313866306537653261306237636330396633623464356536663730383230381a1f080a120f686f73742072657374617274696e671801220808021080cab5ee01"
+    },
+    {
+      "name": "request-subscribe-space-ledger",
+      "type": "spaces.v1.Request",
+      "message": {
+        "request_uid": "req_018f0e7e2a0b7cc09f3b4d5e6f708209",
+        "method": "spaces.v1.StreamControlService.Subscribe",
+        "payload": {
+          "type_url": "type.googleapis.com/spaces.v1.SubscribeRequest",
+          "value": {
+            "hex": "0a2c0a280a247370635f303138663065376532613062376363303966336234643565366637303832303510012001"
+          }
+        }
+      },
+      "canonical_binary_hex": "0a247265715f303138663065376532613062376363303966336234643565366637303832303912287370616365732e76312e53747265616d436f6e74726f6c536572766963652e5375627363726962651a600a2e747970652e676f6f676c65617069732e636f6d2f7370616365732e76312e53756273637269626552657175657374122e0a2c0a280a247370635f303138663065376532613062376363303966336234643565366637303832303510012001"
+    },
+    {
+      "name": "response-subscribe-space-ledger",
+      "type": "spaces.v1.Response",
+      "message": {
+        "request_uid": "req_018f0e7e2a0b7cc09f3b4d5e6f708209",
+        "payload": {
+          "type_url": "type.googleapis.com/spaces.v1.SubscribeResponse",
+          "value": {
+            "hex": "0a300a280a247370635f303138663065376532613062376363303966336234643565366637303832303510011001182b282a"
+          }
+        }
+      },
+      "canonical_binary_hex": "0a247265715f303138663065376532613062376363303966336234643565366637303832303912650a2f747970652e676f6f676c65617069732e636f6d2f7370616365732e76312e537562736372696265526573706f6e736512320a300a280a247370635f303138663065376532613062376363303966336234643565366637303832303510011001182b282a"
+    },
+    {
+      "name": "request-unsubscribe-space-ledger",
+      "type": "spaces.v1.Request",
+      "message": {
+        "request_uid": "req_018f0e7e2a0b7cc09f3b4d5e6f70820a",
+        "method": "spaces.v1.StreamControlService.Unsubscribe",
+        "payload": {
+          "type_url": "type.googleapis.com/spaces.v1.UnsubscribeRequest",
+          "value": {
+            "hex": "0a280a247370635f30313866306537653261306237636330396633623464356536663730383230351001"
+          }
+        }
+      },
+      "canonical_binary_hex": "0a247265715f3031386630653765326130623763633039663362346435653666373038323061122a7370616365732e76312e53747265616d436f6e74726f6c536572766963652e556e7375627363726962651a5e0a30747970652e676f6f676c65617069732e636f6d2f7370616365732e76312e556e73756273637269626552657175657374122a0a280a247370635f30313866306537653261306237636330396633623464356536663730383230351001"
+    },
+    {
+      "name": "response-unsubscribe-space-ledger",
+      "type": "spaces.v1.Response",
+      "message": {
+        "request_uid": "req_018f0e7e2a0b7cc09f3b4d5e6f70820a",
+        "payload": {
+          "type_url": "type.googleapis.com/spaces.v1.UnsubscribeResponse",
+          "value": { "hex": "" }
+        }
+      },
+      "canonical_binary_hex": "0a247265715f303138663065376532613062376363303966336234643565366637303832306112330a31747970652e676f6f676c65617069732e636f6d2f7370616365732e76312e556e737562736372696265526573706f6e7365"
+    },
+    {
+      "name": "subscribe-ack-cold-start-floor",
+      "type": "spaces.v1.SubscribeAck",
+      "message": {
+        "streams": [
+          {
+            "stream": {
+              "scope_uid": "spc_018f0e7e2a0b7cc09f3b4d5e6f708205",
+              "kind": "STREAM_KIND_SPACE_LEDGER"
+            },
+            "accepted": true,
+            "last_seq": "43",
+            "retention_floor_seq": "42"
+          }
+        ]
+      },
+      "canonical_binary_hex": "0a300a280a247370635f303138663065376532613062376363303966336234643565366637303832303510011001182b282a"
+    },
+    {
+      "name": "event-initial-retention-gap",
+      "type": "spaces.v1.EventEnvelope",
+      "message": {
+        "stream": {
+          "scope_uid": "spc_018f0e7e2a0b7cc09f3b4d5e6f708205",
+          "kind": "STREAM_KIND_SPACE_LEDGER"
+        },
+        "seq": "41",
+        "emitted_at": { "seconds": "1700001000", "nanos": 0 },
+        "gap": {
+          "from_seq": "1",
+          "to_seq": "41",
+          "reason": "GAP_REASON_RETENTION"
+        }
+      },
+      "canonical_binary_hex": "0a280a247370635f3031386630653765326130623763633039663362346435653666373038323035100110291a0608e8e9cfaa065206080110291802"
+    },
+    {
+      "name": "event-replay-seq-42",
+      "type": "spaces.v1.EventEnvelope",
+      "message": {
+        "stream": {
+          "scope_uid": "spc_018f0e7e2a0b7cc09f3b4d5e6f708205",
+          "kind": "STREAM_KIND_SPACE_LEDGER"
+        },
+        "seq": "42",
+        "emitted_at": { "seconds": "1700001001", "nanos": 100000000 },
+        "participant_uid": "prt_018f0e7e2a0b7cc09f3b4d5e6f708206",
+        "extension": {
+          "extension_uri": "dev.spaceskit.fixture/replay/42"
+        }
+      },
+      "canonical_binary_hex": "0a280a247370635f30313866306537653261306237636330396633623464356536663730383230351001102a1a0b08e9e9cfaa061080c2d72f22247072745f30313866306537653261306237636330396633623464356536663730383230369a06210a1f6465762e7370616365736b69742e666978747572652f7265706c61792f3432"
+    },
+    {
+      "name": "event-replay-seq-43",
+      "type": "spaces.v1.EventEnvelope",
+      "message": {
+        "stream": {
+          "scope_uid": "spc_018f0e7e2a0b7cc09f3b4d5e6f708205",
+          "kind": "STREAM_KIND_SPACE_LEDGER"
+        },
+        "seq": "43",
+        "emitted_at": { "seconds": "1700001002", "nanos": 200000000 },
+        "participant_uid": "prt_018f0e7e2a0b7cc09f3b4d5e6f708206",
+        "extension": {
+          "extension_uri": "dev.spaceskit.fixture/replay/43"
+        }
+      },
+      "canonical_binary_hex": "0a280a247370635f30313866306537653261306237636330396633623464356536663730383230351001102b1a0b08eae9cfaa06108084af5f22247072745f30313866306537653261306237636330396633623464356536663730383230369a06210a1f6465762e7370616365736b69742e666978747572652f7265706c61792f3433"
+    }
+  ],
+  "unknown_field_case": {
+    "name": "response-success-field-127-varint",
+    "type": "spaces.v1.Response",
+    "base_vector": "response-success",
+    "field_number": 127,
+    "wire_type": "varint",
+    "wire_hex": "f8079601",
+    "binary_hex_with_unknown": "0a247265715f303138663065376532613062376363303966336234643565366637303832303412c6010a2e747970652e676f6f676c65617069732e636f6d2f7370616365732e76312e4765745370616365526573706f6e73651293010a90010a247370635f3031386630653765326130623763633039663362346435653666373038323035120a5265706c6179204c6162180122247468725f30313866306537653261306237636330396633623464356536663730383230372a247072745f303138663065376532613062376363303966336234643565366637303832303632060884e9cfaa063a0608b6e9cfaa06f8079601"
+  }
+}

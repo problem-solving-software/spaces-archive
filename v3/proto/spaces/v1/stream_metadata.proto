@@ -1,0 +1,56 @@
+syntax = "proto3";
+
+package spaces.v1;
+
+import "google/protobuf/duration.proto";
+
+// Closed registry of every stream kind in spaces.v1.
+enum StreamKind {
+  STREAM_KIND_UNSPECIFIED = 0;
+  STREAM_KIND_SPACE_LEDGER = 1; // lossless; scope: space_uid
+  STREAM_KIND_GRANT_AUDIT = 2; // lossless; scope: host_uid
+  STREAM_KIND_BOARD_EVENTS = 3; // lossless; scope: space_uid
+  STREAM_KIND_TERMINAL_OUTPUT = 4; // lossy; scope: terminal_uid
+  STREAM_KIND_VOICE_AUDIO = 5; // lossy; scope: call_uid
+  STREAM_KIND_ATTENTION = 6; // snapshot; scope: host_uid
+  STREAM_KIND_MEMORY_EVENTS = 7; // lossless; scope: space_uid
+  STREAM_KIND_TRANSFER = 8; // lossless; scope: transfer_uid
+  STREAM_KIND_PROVIDER_CLIENT = 9; // lossy; scope: agent_session_uid
+}
+
+// Fixed delivery semantics for a StreamKind; this is not client-negotiable.
+enum StreamDeliveryClass {
+  STREAM_DELIVERY_CLASS_UNSPECIFIED = 0;
+  STREAM_DELIVERY_CLASS_LOSSLESS = 1;
+  STREAM_DELIVERY_CLASS_LOSSY = 2;
+  STREAM_DELIVERY_CLASS_SNAPSHOT = 3;
+}
+
+// Host-published retention policy for a StreamKind.
+enum StreamRetentionMode {
+  STREAM_RETENTION_MODE_UNSPECIFIED = 0;
+  STREAM_RETENTION_MODE_COMPLETE_HISTORY = 1;
+  STREAM_RETENTION_MODE_BOUNDED = 2;
+  STREAM_RETENTION_MODE_CURRENT_SNAPSHOT = 3;
+}
+
+// Per-kind minimum retention guarantee published during the session handshake.
+// For bounded retention, every populated minimum is cumulative: an event remains
+// replayable while any published minimum still requires it. Zero means that
+// dimension is not claimed; at least one bounded minimum must be nonzero.
+message StreamRetentionFloor {
+  StreamRetentionMode mode = 1;
+  uint64 minimum_events = 2;
+  uint64 minimum_bytes = 3;
+  google.protobuf.Duration minimum_age = 4;
+}
+
+// Complete Host declaration for one capability-gated StreamKind. Queue bounds
+// are fixed for the session, and snapshot max_queue_events must equal one.
+message StreamCapability {
+  StreamKind kind = 1;
+  StreamDeliveryClass delivery_class = 2;
+  StreamRetentionFloor retention_floor = 3;
+  uint32 max_queue_events = 4;
+  uint64 max_queue_bytes = 5;
+}

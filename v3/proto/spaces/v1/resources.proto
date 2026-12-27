@@ -1,0 +1,82 @@
+syntax = "proto3";
+
+package spaces.v1;
+
+import "google/protobuf/timestamp.proto";
+import "spaces/v1/identity.proto";
+
+// Provides the Space directory, Space lifecycle, and read-only Participant roster.
+service SpaceService {
+  rpc CreateSpace(CreateSpaceRequest) returns (CreateSpaceResponse);
+  rpc GetSpace(GetSpaceRequest) returns (GetSpaceResponse);
+  rpc ListSpaces(ListSpacesRequest) returns (ListSpacesResponse);
+  rpc UpdateSpace(UpdateSpaceRequest) returns (UpdateSpaceResponse);
+  rpc DeleteSpace(DeleteSpaceRequest) returns (DeleteSpaceResponse);
+  rpc ListParticipants(ListParticipantsRequest) returns (ListParticipantsResponse);
+}
+
+message CreateSpaceRequest {
+  string name = 1;
+  string idempotency_key = 2;
+}
+
+message CreateSpaceResponse {
+  Space space = 1;
+}
+
+message GetSpaceRequest {
+  string space_uid = 1;
+}
+
+message GetSpaceResponse {
+  Space space = 1;
+}
+
+message ListSpacesRequest {
+  // Empty means active Spaces only.
+  repeated SpaceStatus statuses = 1;
+  // Zero selects the Host default; values above max_page_size are rejected.
+  uint32 limit = 2;
+  optional string cursor = 3;
+}
+
+message ListSpacesResponse {
+  repeated Space spaces = 1;
+  optional string next_cursor = 2;
+}
+
+message UpdateSpaceRequest {
+  string space_uid = 1;
+  optional string name = 2;
+  // The only accepted transition is active to archived.
+  optional SpaceStatus status = 3;
+}
+
+message UpdateSpaceResponse {
+  Space space = 1;
+}
+
+message DeleteSpaceRequest {
+  string space_uid = 1;
+  string idempotency_key = 2;
+}
+
+message DeleteSpaceResponse {
+  string space_uid = 1;
+  google.protobuf.Timestamp deleted_at = 2;
+}
+
+message ListParticipantsRequest {
+  string space_uid = 1;
+  // Zero selects the Host default; values above max_page_size are rejected.
+  uint32 limit = 2;
+  optional string cursor = 3;
+  // Empty means every Participant kind.
+  repeated ParticipantKind kinds = 4;
+  bool include_deactivated = 5;
+}
+
+message ListParticipantsResponse {
+  repeated Participant participants = 1;
+  optional string next_cursor = 2;
+}

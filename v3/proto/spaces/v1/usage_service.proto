@@ -1,0 +1,153 @@
+syntax = "proto3";
+
+package spaces.v1;
+
+import "google/protobuf/timestamp.proto";
+import "spaces/v1/conversation_types.proto";
+import "spaces/v1/usage_types.proto";
+
+service UsageService {
+  rpc GetUsageAttribution(GetUsageAttributionRequest) returns (GetUsageAttributionResponse);
+  rpc ListUsageAttributions(ListUsageAttributionsRequest) returns (ListUsageAttributionsResponse);
+  rpc GetUsageTotals(GetUsageTotalsRequest) returns (GetUsageTotalsResponse);
+  rpc ReportUsage(ReportUsageRequest) returns (ReportUsageResponse);
+}
+
+service BudgetService {
+  rpc GetBudget(GetBudgetRequest) returns (GetBudgetResponse);
+  rpc ListBudgets(ListBudgetsRequest) returns (ListBudgetsResponse);
+  rpc CreateBudget(CreateBudgetRequest) returns (CreateBudgetResponse);
+  rpc UpdateBudget(UpdateBudgetRequest) returns (UpdateBudgetResponse);
+  rpc ArchiveBudget(ArchiveBudgetRequest) returns (ArchiveBudgetResponse);
+  rpc PreflightBudget(PreflightBudgetRequest) returns (PreflightBudgetResponse);
+}
+
+message BudgetDraft {
+  string display_name = 1;
+  BudgetScope scope = 2;
+  BudgetWindow window = 3;
+  UsageCaps caps = 4;
+  repeated uint32 warning_threshold_percents = 5;
+}
+
+message CreateBudgetRequest {
+  BudgetDraft budget = 1;
+  string idempotency_key = 2;
+}
+
+message CreateBudgetResponse {
+  BudgetView budget = 1;
+}
+message GetBudgetRequest {
+  string budget_uid = 1;
+}
+message GetBudgetResponse {
+  BudgetView budget = 1;
+}
+
+message UpdateBudgetRequest {
+  string budget_uid = 1;
+  BudgetDraft budget = 2;
+  uint32 expected_revision_count = 3;
+  string idempotency_key = 4;
+}
+
+message UpdateBudgetResponse {
+  BudgetView budget = 1;
+}
+
+message ArchiveBudgetRequest {
+  string budget_uid = 1;
+  uint32 expected_revision_count = 2;
+  string idempotency_key = 3;
+}
+
+message ArchiveBudgetResponse {
+  BudgetView budget = 1;
+}
+
+message ListBudgetsRequest {
+  optional uint32 limit = 1;
+  optional string cursor = 2;
+  optional string space_uid = 3;
+  repeated BudgetState states = 4;
+}
+
+message ListBudgetsResponse {
+  repeated BudgetView budgets = 1;
+  optional string next_cursor = 2;
+}
+
+message PreflightBudgetRequest {
+  string space_uid = 1;
+  string participant_uid = 2;
+  optional string autonomy_session_uid = 3;
+  optional string provider_ref = 4;
+  optional string model_ref = 5;
+  UsageCaps requested_caps = 6;
+}
+
+message PreflightBudgetResponse {
+  bool allowed = 1;
+  repeated string applicable_budget_uids = 2;
+  optional BudgetExceeded exceeded = 3;
+}
+
+message GetUsageAttributionRequest {
+  string turn_uid = 1;
+}
+message GetUsageAttributionResponse {
+  UsageAttributionRevision attribution = 1;
+}
+
+message ListUsageAttributionsRequest {
+  UsageQueryScope scope = 1;
+  optional google.protobuf.Timestamp occurred_from_at = 2;
+  optional google.protobuf.Timestamp occurred_before_at = 3;
+  bool include_superseded = 4;
+  optional uint32 limit = 5;
+  optional string cursor = 6;
+}
+
+message ListUsageAttributionsResponse {
+  repeated UsageAttributionRevision attributions = 1;
+  optional string next_cursor = 2;
+}
+
+message GetUsageTotalsRequest {
+  UsageQueryScope scope = 1;
+  optional google.protobuf.Timestamp occurred_from_at = 2;
+  optional google.protobuf.Timestamp occurred_before_at = 3;
+}
+
+message GetUsageTotalsResponse {
+  UsageTotals totals = 1;
+}
+
+message ReportUsageRequest {
+  string execution_lease_uid = 1;
+  TurnUsage lease_cumulative_usage = 2;
+  optional bytes source_evidence_sha256 = 3;
+  reserved 4;
+  bool settlement_after_revocation = 5;
+  string idempotency_key = 6;
+}
+
+message DispatchAggregateUsageCapViolation {
+  UsageQuantity charged = 1;
+  UsageQuantity allocation_remaining = 2;
+  UsageQuantity limit = 3;
+}
+
+message DispatchAggregateUsageCapExceeded {
+  string dispatch_uid = 1;
+  string turn_uid = 2;
+  repeated DispatchAggregateUsageCapViolation violations = 3;
+}
+
+message ReportUsageResponse {
+  UsageAttributionRevision attribution = 1;
+  bool stop_required = 2;
+  optional BudgetExceeded exceeded = 3;
+  optional DispatchAggregateUsageCapExceeded dispatch_aggregate_usage_cap_exceeded = 4;
+}

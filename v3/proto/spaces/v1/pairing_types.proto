@@ -1,0 +1,142 @@
+syntax = "proto3";
+package spaces.v1;
+
+import "google/protobuf/timestamp.proto";
+import "spaces/v1/error.proto";
+import "spaces/v1/session.proto";
+
+enum ClientKeyPurpose {
+  CLIENT_KEY_PURPOSE_UNSPECIFIED = 0;
+  CLIENT_KEY_PURPOSE_AUTHENTICATION = 1;
+  CLIENT_KEY_PURPOSE_APPROVAL = 2;
+  CLIENT_KEY_PURPOSE_NOISE_STATIC = 3;
+  CLIENT_KEY_PURPOSE_BUNDLE_RECIPIENT = 4;
+  CLIENT_KEY_PURPOSE_WATCH_PROVENANCE = 5;
+}
+message PurposeBoundSigningKey {
+  PublicSigningKey key = 1;
+  ClientKeyPurpose purpose = 2;
+  bytes fingerprint_sha256 = 3;
+}
+message PurposeBoundEncryptionKey {
+  string suite_ref = 1;
+  bytes public_key = 2;
+  ClientKeyPurpose purpose = 3;
+  bytes fingerprint_sha256 = 4;
+}
+enum ClientKind {
+  CLIENT_KIND_UNSPECIFIED = 0;
+  CLIENT_KIND_MAC = 1;
+  CLIENT_KIND_IPHONE = 2;
+  CLIENT_KIND_IPAD = 3;
+  CLIENT_KIND_WATCH = 4;
+  CLIENT_KIND_CLI = 5;
+}
+enum PairingState {
+  PAIRING_STATE_UNSPECIFIED = 0;
+  PAIRING_STATE_CREATED = 1;
+  PAIRING_STATE_CLAIMED = 2;
+  PAIRING_STATE_AWAITING_HOST_APPROVAL = 3;
+  PAIRING_STATE_APPROVED = 4;
+  PAIRING_STATE_CONSUMED = 5;
+  PAIRING_STATE_REJECTED = 6;
+  PAIRING_STATE_CANCELLED = 7;
+  PAIRING_STATE_EXPIRED = 8;
+  PAIRING_STATE_CLIENT_SIGNED = 9;
+}
+message PairingQrPayload {
+  uint32 format_version = 1;
+  string pairing_ceremony_uid = 2;
+  string host_uid = 3;
+  string host_display_name = 4;
+  PublicSigningKey host_signing_key = 5;
+  bytes host_ephemeral_key = 6;
+  bytes nonce = 7;
+  bytes claim_token = 8;
+  optional string relay_ref = 9;
+  google.protobuf.Timestamp expires_at = 10;
+  PurposeBoundEncryptionKey host_noise_static_key = 11;
+}
+message PairingTranscript {
+  uint32 format_version = 1;
+  uint32 protocol_revision = 2;
+  string pairing_ceremony_uid = 3;
+  string host_uid = 4;
+  string client_uid = 5;
+  string principal_uid = 6;
+  string participant_uid = 7;
+  PublicSigningKey host_signing_key = 8;
+  repeated PurposeBoundSigningKey client_signing_keys = 9;
+  repeated PurposeBoundEncryptionKey client_encryption_keys = 10;
+  bytes host_ephemeral_key = 11;
+  bytes client_ephemeral_key = 12;
+  bytes host_nonce = 13;
+  bytes client_nonce = 14;
+  optional string relay_ref = 15;
+  optional string account_ref = 16;
+  optional string workspace_ref = 17;
+  string client_display_name = 18;
+  string client_platform_ref = 19;
+  google.protobuf.Timestamp created_at = 20;
+  google.protobuf.Timestamp expires_at = 21;
+  string encryption_suite_ref = 22;
+  string approval_method_ref = 23;
+  bytes user_presence_challenge_sha256 = 24;
+  PurposeBoundEncryptionKey host_noise_static_key = 25;
+}
+message PairingCeremony {
+  string pairing_ceremony_uid = 1;
+  string host_uid = 2;
+  PairingState state = 3;
+  google.protobuf.Timestamp created_at = 4;
+  google.protobuf.Timestamp expires_at = 5;
+  optional string claimed_client_name = 6;
+  optional string claimed_platform_ref = 7;
+  optional bytes transcript_sha256 = 8;
+  optional Error error = 9;
+  optional string tentative_client_uid = 10;
+  optional string principal_uid = 11;
+  optional string participant_uid = 12;
+  repeated PurposeBoundSigningKey claimed_signing_keys = 13;
+  repeated PurposeBoundEncryptionKey claimed_encryption_keys = 14;
+  optional bytes client_transcript_signature = 15;
+  optional bytes host_transcript_signature = 16;
+}
+message Client {
+  string client_uid = 1;
+  string host_uid = 2;
+  string display_name = 3;
+  string platform_ref = 4;
+  repeated PurposeBoundSigningKey signing_keys = 5;
+  reserved 6;
+  bytes pairing_transcript_sha256 = 7;
+  google.protobuf.Timestamp paired_at = 8;
+  optional google.protobuf.Timestamp last_seen_at = 9;
+  optional google.protobuf.Timestamp revoked_at = 10;
+  optional string push_handle_ref = 11;
+  string principal_uid = 12;
+  string participant_uid = 13;
+  ClientKind kind = 14;
+  repeated PurposeBoundEncryptionKey encryption_keys = 15;
+  optional string transporting_client_uid = 16;
+  uint64 relationship_generation = 17;
+}
+message LocalHostUserPresenceProof {
+  bytes challenge_nonce = 1;
+  bytes approval_digest_sha256 = 2;
+  google.protobuf.Timestamp issued_at = 3;
+  google.protobuf.Timestamp expires_at = 4;
+  string method_ref = 5; // registry: local user-presence method
+  bytes host_attestation = 6;
+}
+message WatchProvenance {
+  string watch_client_uid = 1;
+  string transporting_client_uid = 2;
+  uint64 relationship_generation = 3;
+  string idempotency_key = 4;
+  bytes request_sha256 = 5;
+  google.protobuf.Timestamp created_at = 6;
+  google.protobuf.Timestamp expires_at = 7;
+  bytes provenance_signature = 8;
+  bytes provenance_key_fingerprint_sha256 = 9;
+}

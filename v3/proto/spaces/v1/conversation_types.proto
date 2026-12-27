@@ -1,0 +1,875 @@
+syntax = "proto3";
+
+package spaces.v1;
+
+import "google/protobuf/duration.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "spaces/v1/error.proto";
+import "spaces/v1/session.proto";
+
+// Lifecycle state for a human-visible Thread inside one Space.
+enum ThreadStatus {
+  THREAD_STATUS_UNSPECIFIED = 0;
+  THREAD_STATUS_ACTIVE = 1;
+  THREAD_STATUS_RESOLVED = 2;
+  THREAD_STATUS_ARCHIVED = 3;
+}
+
+// A durable human-visible goal or work lane inside one Space.
+message Thread {
+  string thread_uid = 1;
+  string space_uid = 2;
+  string title = 3;
+  ThreadStatus status = 4;
+  string created_by_participant_uid = 5;
+  optional string origin_turn_uid = 6;
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+}
+
+// Lifecycle state for one immutable attributed ledger Turn.
+enum TurnStatus {
+  TURN_STATUS_UNSPECIFIED = 0;
+  TURN_STATUS_QUEUED = 1;
+  TURN_STATUS_RUNNING = 2;
+  TURN_STATUS_COMPLETED = 3;
+  TURN_STATUS_FAILED = 4;
+  TURN_STATUS_CANCELLED = 5;
+  TURN_STATUS_REJECTED = 6;
+}
+
+// Typed usage frozen onto a terminal Turn.
+message TurnUsage {
+  uint64 prompt_token_count = 1;
+  uint64 completion_token_count = 2;
+  optional uint64 cached_prompt_token_count = 3;
+  optional MonetaryAmount cost = 4;
+}
+
+message TargetUsageCaps {
+  string participant_uid = 1;
+  UsageCaps caps = 2;
+}
+
+message DispatchUsageCaps {
+  optional UsageCaps aggregate_caps = 1;
+  repeated TargetUsageCaps target_caps = 2;
+}
+
+// Durable provider guardrail attribution for one Turn.
+message GuardrailNotice {
+  enum GuardrailKind {
+    GUARDRAIL_KIND_UNSPECIFIED = 0;
+    GUARDRAIL_KIND_REFUSAL = 1;
+    GUARDRAIL_KIND_CONTENT_FILTER = 2;
+    GUARDRAIL_KIND_SAFETY_INTERRUPT = 3;
+  }
+
+  GuardrailKind kind = 1;
+  string provider_ref = 2;
+  string detail = 3;
+}
+
+// One ordered, turn-agnostic unit of renderable content.
+message ContentPart {
+  oneof part {
+    TextPart text = 1;
+    MarkdownPart markdown = 2;
+    CodePart code = 3;
+    ReasoningPart reasoning = 4;
+    ToolUsePart tool_use = 5;
+    ImagePart image = 6;
+    FilePart file = 7;
+    TablePart table = 8;
+    ExtensionPart extension = 99;
+  }
+}
+
+message TextPart {
+  string text = 1;
+}
+
+message MarkdownPart {
+  string markdown = 1;
+}
+
+message CodePart {
+  string code = 1;
+  optional string language_ref = 2;
+  optional string filename = 3;
+}
+
+message ReasoningPart {
+  string text = 1;
+  bool summarized = 2;
+}
+
+// A typed tool-use card whose open input schema is the documented Struct extension point.
+message ToolUsePart {
+  enum ToolUseStatus {
+    TOOL_USE_STATUS_UNSPECIFIED = 0;
+    TOOL_USE_STATUS_RUNNING = 1;
+    TOOL_USE_STATUS_COMPLETED = 2;
+    TOOL_USE_STATUS_FAILED = 3;
+  }
+
+  string tool_call_ref = 1;
+  string tool_name = 2;
+  ToolUseStatus status = 3;
+  google.protobuf.Struct input = 4;
+  repeated ContentPart result_parts = 5;
+  optional Error error = 6;
+}
+
+// A hash-bound reference to an immutable artifact image version.
+message ImagePart {
+  string artifact_uid = 1;
+  string media_type = 2; // registry: IANA media types
+  bytes content_sha256 = 3;
+  uint64 size_bytes = 4;
+  optional uint32 width_px = 5;
+  optional uint32 height_px = 6;
+  uint32 artifact_version = 7;
+}
+
+// A hash-bound reference to an immutable artifact file version.
+message FilePart {
+  string artifact_uid = 1;
+  string media_type = 2; // registry: IANA media types
+  string filename = 3;
+  bytes content_sha256 = 4;
+  uint64 size_bytes = 5;
+  uint32 artifact_version = 6;
+}
+
+message TablePart {
+  message TableRow {
+    repeated string cells = 1;
+  }
+
+  repeated string column_names = 1;
+  repeated TableRow rows = 2;
+}
+
+message ExtensionPart {
+  string extension_uri = 1;
+  google.protobuf.Struct payload = 2;
+}
+
+// One immutable, attributed conversation ledger record.
+message Turn {
+  string turn_uid = 1;
+  string space_uid = 2;
+  string thread_uid = 3;
+  string participant_uid = 4;
+  optional string dispatch_uid = 5;
+  string root_turn_uid = 6;
+  optional string reply_to_turn_uid = 7;
+  TurnStatus status = 8;
+  repeated ContentPart parts = 9;
+  optional string provider_ref = 10;
+  optional string model_ref = 11;
+  optional TurnUsage usage = 12;
+  optional Error error = 13;
+  optional GuardrailNotice guardrail = 14;
+  google.protobuf.Timestamp created_at = 15;
+  optional google.protobuf.Timestamp started_at = 16;
+  optional google.protobuf.Timestamp completed_at = 17;
+  optional uint64 duration_ms = 18;
+}
+
+// Aggregate state of one input fanned out to zero or more agent Participants.
+enum DispatchStatus {
+  DISPATCH_STATUS_UNSPECIFIED = 0;
+  DISPATCH_STATUS_RUNNING = 1;
+  DISPATCH_STATUS_BLOCKED = 2;
+  DISPATCH_STATUS_COMPLETED = 3;
+  DISPATCH_STATUS_PARTIAL = 4;
+  DISPATCH_STATUS_FAILED = 5;
+}
+
+message DispatchTarget {
+  string participant_uid = 1;
+  string turn_uid = 2;
+  TurnStatus turn_status = 3;
+}
+
+// The durable fan-out record.
+message Dispatch {
+  string dispatch_uid = 1;
+  string space_uid = 2;
+  string thread_uid = 3;
+  string input_turn_uid = 4;
+  DispatchStatus status = 5;
+  repeated DispatchTarget targets = 6;
+  optional string ask_uid = 7;
+  google.protobuf.Timestamp created_at = 8;
+  optional google.protobuf.Timestamp completed_at = 9;
+  optional string autonomy_session_uid = 10;
+  optional DispatchUsageCaps requested_usage_caps = 11;
+  optional DispatchUsageCaps effective_usage_caps = 12;
+  optional string requested_model_ref = 13;
+  optional string requested_reasoning_effort_ref = 14; // admitted effort intent retained for retry
+}
+
+enum AnnotationKind {
+  ANNOTATION_KIND_UNSPECIFIED = 0;
+  ANNOTATION_KIND_PIN = 1;
+  ANNOTATION_KIND_REACTION = 2;
+}
+
+message Annotation {
+  string turn_uid = 1;
+  AnnotationKind kind = 2;
+  string participant_uid = 3;
+  optional string reaction = 4;
+  google.protobuf.Timestamp created_at = 5;
+}
+
+message ReadCursor {
+  string participant_uid = 1;
+  string space_uid = 2;
+  string thread_uid = 3;
+  uint64 seen_seq = 4;
+  google.protobuf.Timestamp updated_at = 5;
+}
+
+// Locally-owned payload mounted by the Space-ledger stream envelope.
+message SpaceLedgerEvent {
+  oneof event {
+    ThreadCreated thread_created = 1;
+    ThreadUpdated thread_updated = 2;
+    DispatchCreated dispatch_created = 3;
+    DispatchStatusChanged dispatch_status_changed = 4;
+    TurnStarted turn_started = 5;
+    TurnPartAdded part_added = 6;
+    TurnPartDelta part_delta = 7;
+    TurnPartUpdated part_updated = 8;
+    TurnCompleted turn_completed = 9;
+    TurnFailed turn_failed = 10;
+    TurnCancelled turn_cancelled = 11;
+    TurnRetrying turn_retrying = 12;
+    GuardrailRaised guardrail_raised = 13;
+    AnnotationChanged annotation_changed = 14;
+    BudgetThresholdReached budget_threshold_reached = 15;
+    AskRaisedEvent ask_raised = 16;
+    AskResolvedEvent ask_resolved = 17;
+    TurnRejected turn_rejected = 18;
+  }
+}
+
+message ThreadCreated {
+  Thread thread = 1;
+}
+
+message ThreadUpdated {
+  Thread thread = 1;
+}
+
+// Full dispatch records make replay independent of side lookups.
+message DispatchCreated {
+  Dispatch dispatch = 1;
+  Turn input_turn = 2;
+  repeated Turn target_turns = 3;
+}
+
+message DispatchStatusChanged {
+  string dispatch_uid = 1;
+  DispatchStatus status = 2;
+  repeated DispatchTarget targets = 3;
+  optional string ask_uid = 4;
+  optional google.protobuf.Timestamp completed_at = 5;
+}
+
+message TurnStarted {
+  Turn turn = 1;
+}
+
+message TurnPartAdded {
+  string turn_uid = 1;
+  uint32 part_index = 2;
+  ContentPart part = 3;
+}
+
+message TurnPartDelta {
+  string turn_uid = 1;
+  uint32 part_index = 2;
+  string append_text = 3;
+}
+
+message TurnPartUpdated {
+  string turn_uid = 1;
+  uint32 part_index = 2;
+  ContentPart part = 3;
+}
+
+message TurnCompleted {
+  string turn_uid = 1;
+  optional TurnUsage usage = 2;
+  optional GuardrailNotice guardrail = 3;
+  google.protobuf.Timestamp completed_at = 4;
+  optional uint64 duration_ms = 5;
+  optional DispatchStatusChanged dispatch_status_changed = 6;
+}
+
+message TurnFailed {
+  string turn_uid = 1;
+  Error error = 2;
+  optional TurnUsage usage = 3;
+  google.protobuf.Timestamp completed_at = 4;
+  optional uint64 duration_ms = 5;
+  optional DispatchStatusChanged dispatch_status_changed = 6;
+}
+
+message TurnCancelled {
+  string turn_uid = 1;
+  optional TurnUsage usage = 2;
+  google.protobuf.Timestamp completed_at = 3;
+  optional uint64 duration_ms = 4;
+  optional DispatchStatusChanged dispatch_status_changed = 5;
+  optional Error error = 6; // consumed harness interruption classification; absent before effect
+}
+
+// A queued target that was denied before execution began. It carries no
+// usage, parts, provider/model, guardrail, started_at, or duration.
+message TurnRejected {
+  string turn_uid = 1;
+  Error error = 2;
+  google.protobuf.Timestamp completed_at = 3;
+  DispatchStatusChanged dispatch_status_changed = 4;
+}
+
+message TurnRetrying {
+  string turn_uid = 1;
+  uint32 attempt_count = 2;
+  uint32 max_attempt_count = 3;
+  google.protobuf.Timestamp retry_at = 4;
+  Error cause = 5;
+}
+
+message GuardrailRaised {
+  string turn_uid = 1;
+  GuardrailNotice guardrail = 2;
+}
+
+message AnnotationChanged {
+  Annotation annotation = 1;
+  bool active = 2;
+}
+
+message BudgetThresholdReached {
+  string budget_uid = 1;
+  string space_uid = 2;
+  uint32 threshold_percent = 3;
+  optional MonetaryAmount spent = 4;
+  optional MonetaryAmount limit = 5;
+  bool values_redacted = 6;
+}
+
+// The declarations below form one protobuf dependency cycle through SpaceLedgerEvent,
+// Ask approval details, and usage caps. They remain in this baseline file to preserve
+// FILE-level compatibility while keeping the import graph acyclic.
+
+// An exact fixed-point amount; one currency unit equals 1,000,000 micros.
+message MonetaryAmount {
+  string currency_ref = 1;
+  int64 amount_micros = 2;
+}
+
+// Hard token/cost ceilings owned by the optional spec-10 usage profile.
+message UsageCaps {
+  optional uint64 maximum_token_count = 1;
+  optional MonetaryAmount maximum_cost = 2;
+}
+
+enum ExecutionProfile {
+  EXECUTION_PROFILE_UNSPECIFIED = 0;
+  EXECUTION_PROFILE_RESTRICTED = 1;
+  EXECUTION_PROFILE_NATIVE = 2;
+  EXECUTION_PROFILE_ISOLATED = 3;
+  EXECUTION_PROFILE_PROVIDER_GOVERNED = 4; // provider's own sandbox/approvals govern; never containment
+}
+
+message ApprovedBudgetBinding {
+  string budget_uid = 1;
+  uint32 budget_revision_count = 2;
+  optional google.protobuf.Timestamp window_starts_at = 3;
+  optional google.protobuf.Timestamp window_ends_at = 4;
+  UsageCaps approved_effective_caps = 5;
+}
+
+enum BudgetLimitKind {
+  BUDGET_LIMIT_KIND_UNSPECIFIED = 0;
+  BUDGET_LIMIT_KIND_TOKEN_COUNT = 1;
+  BUDGET_LIMIT_KIND_COST = 2;
+  BUDGET_LIMIT_KIND_UNPRICED_COST = 3;
+}
+
+message UsageQuantity {
+  oneof quantity {
+    uint64 token_count = 1;
+    MonetaryAmount cost = 2;
+  }
+}
+
+message BudgetViolation {
+  string budget_uid = 1;
+  BudgetLimitKind limit_kind = 2;
+  UsageQuantity spent = 3;
+  UsageQuantity reserved = 4;
+  optional UsageQuantity requested = 5;
+  UsageQuantity limit = 6;
+  optional google.protobuf.Timestamp window_ends_at = 7;
+}
+
+message BudgetExceeded {
+  optional string dispatch_uid = 1;
+  optional string turn_uid = 2;
+  optional string ask_uid = 3;
+  repeated BudgetViolation violations = 4;
+}
+
+message BudgetDetail {
+  string dispatch_uid = 1;
+  BudgetExceeded exceeded = 2;
+  repeated BudgetOverrideVariant variants = 3;
+}
+
+message BudgetOverrideVariant {
+  string option_key = 1;
+  repeated BudgetOverrideAllowance allowances = 2;
+}
+
+message BudgetOverrideAllowance {
+  string budget_uid = 1;
+  UsageCaps additional_caps = 2;
+}
+
+message BudgetResolutionDetail {
+  string dispatch_uid = 1;
+  repeated BudgetOverrideAllowance applied_allowances = 2;
+}
+
+enum GrantLevel {
+  GRANT_LEVEL_UNSPECIFIED = 0;
+  GRANT_LEVEL_READ = 1;
+  GRANT_LEVEL_WRITE = 2;
+  GRANT_LEVEL_EXECUTE = 3;
+}
+enum GrantDecision {
+  GRANT_DECISION_UNSPECIFIED = 0;
+  GRANT_DECISION_ALLOW = 1;
+  GRANT_DECISION_PROMPT = 2;
+  GRANT_DECISION_DENY = 3;
+}
+message GrantScope {
+  oneof scope {
+    bool host_wide = 1;
+    string space_uid = 2;
+    string terminal_uid = 3;
+    string path_prefix = 4;
+  }
+}
+message Grant {
+  string grant_uid = 1;
+  string capability = 2; // registry: capability name without level suffix
+  GrantLevel level = 3;
+  GrantDecision decision = 4;
+  string principal_uid = 5;
+  optional string participant_uid = 6;
+  GrantScope scope = 7;
+  optional google.protobuf.Timestamp expires_at = 8;
+  google.protobuf.Timestamp created_at = 9;
+  string created_by_principal_uid = 10;
+  string reason = 11; // free-form: human-readable provenance
+  optional google.protobuf.Timestamp revoked_at = 12;
+  optional string revoked_by_principal_uid = 13;
+}
+enum AutonomyMode {
+  AUTONOMY_MODE_UNSPECIFIED = 0;
+  AUTONOMY_MODE_BALANCED = 1;
+  AUTONOMY_MODE_FULL = 2;
+}
+enum AutonomyState {
+  AUTONOMY_STATE_UNSPECIFIED = 0;
+  AUTONOMY_STATE_ACTIVE = 1;
+  AUTONOMY_STATE_COMPLETED = 2;
+  AUTONOMY_STATE_EXPIRED = 3;
+  AUTONOMY_STATE_REVOKED = 4;
+  AUTONOMY_STATE_SUPERSEDED = 5;
+}
+message CapabilityAllowance {
+  string capability = 1; // registry: capability name without level suffix
+  GrantLevel maximum_level = 2;
+  repeated GrantScope scopes = 3;
+}
+message MissionEffect {
+  string effect_ref = 1; // registry: effect kind
+  string target_ref = 2;
+  bool irreversible = 3;
+}
+message AutonomyEnvelope {
+  repeated CapabilityAllowance capability_allowances = 1;
+  repeated string recipient_refs = 2;
+  repeated string service_refs = 3;
+  repeated string network_domain_refs = 4;
+  repeated MissionEffect authorized_effects = 5;
+  optional ExecutionProfile execution_profile = 6;
+  optional string budget_uid = 7;
+  optional uint32 maximum_dispatch_count = 8;
+  optional uint64 idle_timeout_ms = 9;
+}
+message AutonomySession {
+  string autonomy_session_uid = 1;
+  string authorizing_principal_uid = 2;
+  string delegate_principal_uid = 3;
+  string delegate_participant_uid = 4;
+  string space_uid = 5;
+  optional string thread_uid = 6;
+  AutonomyMode mode = 7;
+  bytes mission_digest_sha256 = 8;
+  string mission_summary = 9;
+  AutonomyEnvelope envelope = 10;
+  repeated string grant_uids = 11;
+  AutonomyState state = 12;
+  google.protobuf.Timestamp created_at = 13;
+  google.protobuf.Timestamp expires_at = 14;
+  google.protobuf.Timestamp last_activity_at = 15;
+  optional google.protobuf.Timestamp ended_at = 16;
+  optional string ended_by_principal_uid = 17;
+  optional string answering_client_uid = 18;
+  string authorization_method_ref = 19; // registry: trusted Host authorization method
+  optional bytes authorization_assertion_sha256 = 20;
+  optional string predecessor_autonomy_session_uid = 21;
+  optional ApprovedBudgetBinding approved_budget_binding = 22;
+}
+message SecurityProfile {
+  string profile_ref = 1; // registry: sandboxed, unrestricted, reverse-DNS extension
+  string display_name = 2;
+  repeated string hard_blocked_capabilities = 3;
+  bool sandbox_required = 4;
+  bool allows_dynamic_executable_code = 5;
+  repeated string platform_security_refs = 6;
+}
+message EvaluateGrantRequest {
+  string principal_uid = 1;
+  optional string participant_uid = 2;
+  string capability = 3; // registry: capability name without level suffix
+  GrantLevel level = 4;
+  optional string space_uid = 5;
+  optional string terminal_uid = 6;
+  optional string path = 7;
+}
+message EvaluateGrantResponse {
+  enum DenyCause {
+    DENY_CAUSE_UNSPECIFIED = 0;
+    DENY_CAUSE_HARD_BLOCKED = 1;
+    DENY_CAUSE_EXPLICIT = 2;
+    DENY_CAUSE_DEFAULT = 3;
+  }
+  GrantDecision decision = 1;
+  DenyCause deny_cause = 2;
+  optional string matched_grant_uid = 3;
+}
+message ApprovalDetail {
+  oneof approval {
+    GrantApproval grant = 1;
+    AutonomyApproval autonomy = 2;
+  }
+}
+message GrantApproval {
+  EvaluateGrantRequest context = 1;
+  string capability_description = 2;
+  bytes challenge_nonce = 3; // fresh, single-use, Host-minted
+}
+message AutonomyApproval {
+  string delegate_principal_uid = 1;
+  string delegate_participant_uid = 2;
+  string space_uid = 3;
+  optional string thread_uid = 4;
+  bytes mission_digest_sha256 = 5;
+  string mission_summary = 6;
+  repeated AutonomyApprovalVariant variants = 7;
+  bytes challenge_nonce = 8;
+  optional string supersedes_autonomy_session_uid = 9;
+}
+message AutonomyApprovalVariant {
+  string option_key = 1;
+  AutonomyMode mode = 2;
+  AutonomyEnvelope envelope = 3;
+  google.protobuf.Timestamp expires_at = 4;
+  bytes envelope_digest_sha256 = 5;
+  optional ApprovedBudgetBinding approved_budget_binding = 6;
+}
+message GrantAskAnswer {
+  enum Choice {
+    CHOICE_UNSPECIFIED = 0;
+    CHOICE_ALLOW_ONCE = 1;
+    CHOICE_ALLOW_TIME_WINDOW = 2;
+    CHOICE_ALLOW_ALWAYS = 3;
+    CHOICE_DENY_ONCE = 4;
+    CHOICE_DENY_ALWAYS = 5;
+  }
+  Choice choice = 1;
+  optional google.protobuf.Duration valid_for = 2;
+}
+message GrantAnswerDetail {
+  optional uint64 valid_for_ms = 1;
+  optional UserPresenceAssertion user_presence_assertion = 2;
+}
+enum ApprovalPurpose {
+  APPROVAL_PURPOSE_UNSPECIFIED = 0;
+  APPROVAL_PURPOSE_GRANT = 1;
+  APPROVAL_PURPOSE_AUTONOMY = 2;
+  APPROVAL_PURPOSE_CLIENT_KEY_ROTATION = 3;
+  APPROVAL_PURPOSE_WATCH_REGISTRATION = 4;
+}
+message ApprovalStatement {
+  ApprovalPurpose purpose = 1;
+  string host_uid = 2;
+  string client_uid = 3;
+  string principal_uid = 4;
+  optional string ask_uid = 5;
+  optional string selected_option_key = 6;
+  bytes subject_digest_sha256 = 7;
+  bytes challenge_nonce = 8;
+  google.protobuf.Timestamp issued_at = 9;
+  google.protobuf.Timestamp expires_at = 10;
+}
+message UserPresenceAssertion {
+  string client_uid = 1;
+  bytes challenge_nonce = 2;
+  bytes approval_digest_sha256 = 3;
+  google.protobuf.Timestamp issued_at = 4;
+  google.protobuf.Timestamp expires_at = 5;
+  bytes signature = 6;
+  ApprovalStatement statement = 7;
+  bytes approval_key_fingerprint_sha256 = 8;
+}
+message AutonomyAnswerDetail {
+  optional UserPresenceAssertion user_presence_assertion = 1;
+}
+message AutonomyResolutionDetail {
+  string autonomy_session_uid = 1;
+  string authorization_method_ref = 2;
+}
+message GrantDenial {
+  string capability = 1; // registry: capability name without level suffix
+  GrantLevel requested_level = 2;
+  GrantDecision decision = 3;
+  EvaluateGrantResponse.DenyCause deny_cause = 4;
+  optional string ask_uid = 5;
+}
+
+message EvaluationDenied {
+  EvaluateGrantRequest context = 1;
+  EvaluateGrantResponse.DenyCause deny_cause = 2;
+}
+message EvaluationPrompted {
+  EvaluateGrantRequest context = 1;
+  string ask_uid = 2;
+}
+message PromptResolved {
+  string ask_uid = 1;
+  string outcome_ref = 2; // registry: allow_once, allow_time_window, allow_always, deny_once, deny_always, expired
+  optional string grant_uid = 3;
+  optional string authorization_method_ref = 4;
+  optional bytes authorization_assertion_sha256 = 5;
+}
+message GrantCreated {
+  Grant grant = 1;
+}
+message GrantUpdated {
+  Grant grant = 1;
+}
+message GrantRevoked {
+  Grant grant = 1;
+}
+message GrantExpired {
+  Grant grant = 1;
+}
+message PrincipalCreated {
+  Principal principal = 1;
+}
+message PrincipalKeyAdded {
+  string principal_uid = 1;
+  bytes fingerprint_sha256 = 2;
+}
+message PrincipalKeyRemoved {
+  string principal_uid = 1;
+  bytes fingerprint_sha256 = 2;
+}
+message PrincipalDisabled {
+  Principal principal = 1;
+}
+message AutonomySessionStarted {
+  AutonomySession session = 1;
+}
+message AutonomySessionEnded {
+  AutonomySession session = 1;
+}
+enum AutonomyActivityKind {
+  AUTONOMY_ACTIVITY_KIND_UNSPECIFIED = 0;
+  AUTONOMY_ACTIVITY_KIND_LEASE_CONSUMED = 1;
+  AUTONOMY_ACTIVITY_KIND_PROGRESS_ACCEPTED = 2;
+  AUTONOMY_ACTIVITY_KIND_USAGE_ACCEPTED = 3;
+  AUTONOMY_ACTIVITY_KIND_COMPLETION_USAGE_ACCEPTED = 4;
+}
+message AutonomySessionActivityRecorded {
+  AutonomySession session = 1; // full resulting liveness snapshot
+  AutonomyActivityKind kind = 2;
+  string execution_lease_uid = 3;
+  bytes source_sha256 = 4; // canonical accepted source request digest
+  optional uint64 source_seq = 5; // progress seq or usage revision; absent for consume
+}
+message AutonomyDeviationPrompted {
+  string autonomy_session_uid = 1;
+  string ask_uid = 2;
+  bytes context_sha256 = 3;
+}
+message GrantAuditEvent {
+  oneof kind {
+    EvaluationDenied evaluation_denied = 1;
+    EvaluationPrompted evaluation_prompted = 2;
+    PromptResolved prompt_resolved = 3;
+    GrantCreated grant_created = 4;
+    GrantUpdated grant_updated = 5;
+    GrantRevoked grant_revoked = 6;
+    GrantExpired grant_expired = 7;
+    PrincipalCreated principal_created = 8;
+    PrincipalKeyAdded principal_key_added = 9;
+    PrincipalKeyRemoved principal_key_removed = 10;
+    PrincipalDisabled principal_disabled = 11;
+    AutonomySessionStarted autonomy_session_started = 12;
+    AutonomySessionEnded autonomy_session_ended = 13;
+    AutonomyDeviationPrompted autonomy_deviation_prompted = 14;
+    AutonomySessionActivityRecorded autonomy_session_activity_recorded = 15;
+  }
+}
+message GrantAuditRecord {
+  uint64 seq = 1;
+  google.protobuf.Timestamp occurred_at = 2;
+  optional string actor_principal_uid = 3;
+  GrantAuditEvent event = 4;
+}
+enum GrantAuditKind {
+  GRANT_AUDIT_KIND_UNSPECIFIED = 0;
+  GRANT_AUDIT_KIND_EVALUATION_DENIED = 1;
+  GRANT_AUDIT_KIND_EVALUATION_PROMPTED = 2;
+  GRANT_AUDIT_KIND_PROMPT_RESOLVED = 3;
+  GRANT_AUDIT_KIND_GRANT_CREATED = 4;
+  GRANT_AUDIT_KIND_GRANT_UPDATED = 5;
+  GRANT_AUDIT_KIND_GRANT_REVOKED = 6;
+  GRANT_AUDIT_KIND_GRANT_EXPIRED = 7;
+  GRANT_AUDIT_KIND_PRINCIPAL_CREATED = 8;
+  GRANT_AUDIT_KIND_PRINCIPAL_KEY_ADDED = 9;
+  GRANT_AUDIT_KIND_PRINCIPAL_KEY_REMOVED = 10;
+  GRANT_AUDIT_KIND_PRINCIPAL_DISABLED = 11;
+  GRANT_AUDIT_KIND_AUTONOMY_SESSION_STARTED = 12;
+  GRANT_AUDIT_KIND_AUTONOMY_SESSION_ENDED = 13;
+  GRANT_AUDIT_KIND_AUTONOMY_DEVIATION_PROMPTED = 14;
+  GRANT_AUDIT_KIND_AUTONOMY_SESSION_ACTIVITY_RECORDED = 15;
+}
+
+enum AskKind {
+  ASK_KIND_UNSPECIFIED = 0;
+  ASK_KIND_QUESTION = 1;
+  ASK_KIND_APPROVAL = 2;
+  ASK_KIND_CONFIRMATION = 3;
+  ASK_KIND_INPUT = 4;
+  ASK_KIND_BUDGET = 5;
+}
+enum AskState {
+  ASK_STATE_UNSPECIFIED = 0;
+  ASK_STATE_PENDING = 1;
+  ASK_STATE_ANSWERED = 2;
+  ASK_STATE_EXPIRED = 3;
+  ASK_STATE_CANCELLED = 4;
+}
+enum AnswerCommitMode {
+  ANSWER_COMMIT_MODE_UNSPECIFIED = 0;
+  ANSWER_COMMIT_MODE_IN_PLACE = 1;
+  ANSWER_COMMIT_MODE_FORK_RESUME = 2;
+}
+enum AskExpiryBehavior {
+  ASK_EXPIRY_BEHAVIOR_UNSPECIFIED = 0;
+  ASK_EXPIRY_BEHAVIOR_FAIL = 1;
+  ASK_EXPIRY_BEHAVIOR_RESOLVE_DEFAULT = 2;
+}
+
+message ExtensionDetail {
+  string extension_uri = 1;
+  google.protobuf.Struct payload = 2;
+}
+message AskOption {
+  string option_key = 1;
+  string label = 2;
+  string description = 3;
+  bool destructive = 4;
+}
+message Ask {
+  string ask_uid = 1;
+  string space_uid = 2;
+  string asking_participant_uid = 3;
+  optional string turn_uid = 4;
+  optional string dispatch_uid = 5;
+  AskKind kind = 6;
+  AskState state = 7;
+  string prompt = 8;
+  string body = 9;
+  repeated AskOption options = 10;
+  bool allows_free_text = 11;
+  optional string default_option_key = 12;
+  optional uint64 timeout_ms = 13;
+  AskExpiryBehavior expiry_behavior = 14;
+  optional google.protobuf.Timestamp expires_at = 15;
+  AnswerCommitMode commit_mode = 16;
+  oneof detail {
+    ApprovalDetail approval = 20;
+    BudgetDetail budget = 21;
+    ExtensionDetail extension = 99;
+  }
+  google.protobuf.Timestamp created_at = 30;
+  optional AskResolution resolution = 31;
+  uint64 raised_seq = 32;
+  string thread_uid = 33;
+}
+message AskResolution {
+  oneof outcome {
+    AskAnswer answer = 1;
+    AskExpiry expiry = 2;
+    AskCancellation cancellation = 3;
+  }
+  google.protobuf.Timestamp resolved_at = 4;
+}
+message AskAnswer {
+  optional string selected_option_key = 1;
+  optional string text = 2;
+  string answering_participant_uid = 3;
+  optional string answering_client_uid = 4;
+  AnswerCommitMode committed_mode = 5;
+  oneof detail {
+    AutonomyResolutionDetail autonomy = 10;
+    BudgetResolutionDetail budget = 11;
+  }
+}
+message AskExpiry {
+  optional string applied_default_option_key = 1;
+  string reason = 2; // registry: timeout, session_lost
+}
+message AskCancellation {
+  string reason = 1; // registry: superseded, turn_cancelled, dispatch_cancelled, agent_detached
+  optional string superseded_by_ask_uid = 2;
+}
+message AskRaisedEvent {
+  Ask ask = 1;
+}
+message AskResolvedEvent {
+  string ask_uid = 1;
+  AskState state = 2;
+  AskResolution resolution = 3;
+}
+message AskAlreadyResolved {
+  Ask ask = 1;
+}

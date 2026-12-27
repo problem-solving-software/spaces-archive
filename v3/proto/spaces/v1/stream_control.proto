@@ -1,0 +1,95 @@
+syntax = "proto3";
+
+package spaces.v1;
+
+import "spaces/v1/error.proto";
+import "spaces/v1/stream_metadata.proto";
+
+// One stream is identified by its scope and registered kind. The accepted
+// scope prefixes are the closed, kind-specific mapping in StreamKind.
+message StreamRef {
+  string scope_uid = 1; // prefixes: host, spc, trm, call, trf, ags
+  StreamKind kind = 2;
+}
+
+// Binary protocol header following the version byte and big-endian header
+// length. The opaque payload remainder is interpreted by content_type.
+message BinaryFrameHeader {
+  StreamRef stream = 1;
+  uint64 seq = 2;
+  string content_type = 3; // registry: values are declared by the owning stream-kind spec
+}
+
+message StreamSelector {
+  StreamRef stream = 1;
+  // Where to start. Exactly one; if none set, FROM_NOW is implied.
+  oneof start {
+    uint64 resume_from_seq = 2; // deliver events with seq >= this value
+    bool from_now = 3; // live only; ack tells the client the high-water mark
+    bool from_earliest = 4; // replay from the current retention floor
+  }
+}
+
+message SubscribeRequest {
+  // One subscription may multiplex many streams; each envelope self-identifies.
+  repeated StreamSelector streams = 1;
+}
+
+message SubscribeAck {
+  message StreamAck {
+    StreamRef stream = 1;
+    bool accepted = 2;
+    // High-water mark at the instant the subscription became active: the seq of
+    // the last event that exists on this stream. Every event with seq > last_seq
+    // is guaranteed to be delivered on this subscription (per class semantics).
+    // THE load-bearing high-water field for the cold-start handshake (§4.6).
+    uint64 last_seq = 3;
+    Error error = 4; // set when accepted = false (spec 01 error model)
+    // Lowest seq replayable at this atomic subscription boundary. Zero iff last_seq is
+    // zero; last_seq + 1 means no historical envelope is retained. For CURRENT_SNAPSHOT
+    // it equals last_seq and denotes the current full snapshot, not delta replay.
+    uint64 retention_floor_seq = 5;
+  }
+
+  repeated StreamAck streams = 1;
+}
+
+// RPC output for new StreamControlService callers. SubscribeAck remains a
+// compatibility message because it was published before the service seam.
+message SubscribeResponse {
+  repeated SubscribeAck.StreamAck streams = 1;
+}
+
+message UnsubscribeRequest {
+  repeated StreamRef streams = 1;
+}
+
+message UnsubscribeResponse {}
+
+service StreamControlService {
+  rpc Subscribe(SubscribeRequest) returns (SubscribeResponse);
+  rpc Unsubscribe(UnsubscribeRequest) returns (UnsubscribeResponse);
+}
+
+// Events [from_seq, to_seq] were produced but will not be delivered on this
+// subscription. The envelope carrying a gap has envelope.seq == to_seq, so the
+// single cursor rule (cursor = max seq seen) holds without special cases.
+message StreamGap {
+  uint64 from_seq = 1; // first missing seq (inclusive)
+  uint64 to_seq = 2; // last missing seq (inclusive)
+  GapReason reason = 3;
+
+  enum GapReason {
+    GAP_REASON_UNSPECIFIED = 0;
+    GAP_REASON_SUBSCRIBER_OVERFLOW = 1; // this subscriber was too slow (lossy class)
+    GAP_REASON_RETENTION = 2; // requested resume point older than retention floor
+    GAP_REASON_PRODUCER_LOSS = 3; // producer crashed with unflushed events (lossy class)
+  }
+}
+
+// The stream is complete; no event with a higher seq will ever exist.
+// (Terminal exited, call ended, space archived.) Distinct from unsubscribe
+// and from transport loss — both of those leave the stream resumable.
+message StreamEnd {
+  string reason = 1; // registry: string per 02-N15; values registered in the owning domain spec
+}

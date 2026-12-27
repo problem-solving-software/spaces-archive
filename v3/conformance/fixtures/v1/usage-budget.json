@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "currency_ref": "EUR",
+  "contract_vector": {
+    "type": "spaces.v1.CreateBudgetRequest",
+    "canonical_binary_hex": "0a2e0a074d6f6e74686c79120a12087370635f746573741a020806220f08e807120a0a0345555210c0f0f50b2a023250120f6275646765742d6372656174652d31"
+  },
+  "window_cases": [
+    {
+      "name": "utc-day",
+      "kind": "UTC_DAY",
+      "now_at": "2026-07-14T23:59:30.000Z",
+      "starts_at": "2026-07-14T00:00:00.000Z",
+      "ends_at": "2026-07-15T00:00:00.000Z"
+    },
+    {
+      "name": "utc-week",
+      "kind": "UTC_WEEK",
+      "now_at": "2026-07-14T12:00:00.000Z",
+      "starts_at": "2026-07-13T00:00:00.000Z",
+      "ends_at": "2026-07-20T00:00:00.000Z"
+    },
+    {
+      "name": "utc-month",
+      "kind": "UTC_MONTH",
+      "now_at": "2026-12-31T23:59:59.000Z",
+      "starts_at": "2026-12-01T00:00:00.000Z",
+      "ends_at": "2027-01-01T00:00:00.000Z"
+    },
+    {
+      "name": "rolling",
+      "kind": "ROLLING",
+      "now_at": "2026-07-14T12:00:00.000Z",
+      "rolling_window_ms": 3600000,
+      "starts_at": "2026-07-14T11:00:00.000Z",
+      "ends_at": "2026-07-14T12:00:00.000Z"
+    }
+  ],
+  "race": {
+    "maximum_token_count": "100",
+    "first_request_token_count": "80",
+    "second_request_token_count": "80",
+    "override_token_count": "30"
+  }
+}

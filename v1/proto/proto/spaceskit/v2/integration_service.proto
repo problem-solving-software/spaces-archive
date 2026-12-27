@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package spaceskit.v2;
+
+import "spaceskit/v2/runtime_ledger_types.proto";
+
+service IntegrationService {
+  rpc ListIntegrationCatalog(ListIntegrationCatalogRequest) returns (ListIntegrationCatalogResponse);
+}
+
+message ListIntegrationCatalogRequest {
+  string api_version = 1;
+  repeated IntegrationClass integration_classes = 2;
+}
+
+message ListIntegrationCatalogResponse {
+  string api_version = 1;
+  repeated IntegrationCatalogEntry entries = 2;
+}

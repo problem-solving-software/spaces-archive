@@ -1,0 +1,165 @@
+syntax = "proto3";
+
+package spaces.v1;
+
+import "google/protobuf/any.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+import "spaces/v1/error.proto";
+import "spaces/v1/stream_metadata.proto";
+
+// Signing algorithms supported by the session authentication transcript.
+enum SigningAlgorithm {
+  SIGNING_ALGORITHM_UNSPECIFIED = 0;
+  SIGNING_ALGORITHM_ED25519 = 1;
+  SIGNING_ALGORITHM_P256_SHA256 = 2;
+}
+
+// Canonically encoded public signing key and its explicit algorithm.
+message PublicSigningKey {
+  SigningAlgorithm algorithm = 1;
+  bytes public_key = 2;
+}
+
+// Locally issued principal proof, with an optional complete Client identity proof.
+message KeyProof {
+  PublicSigningKey principal_key = 1;
+  bytes signature = 2;
+  optional string client_uid = 3;
+  optional PublicSigningKey client_key = 4;
+  optional bytes client_signature = 5;
+}
+
+// Authentication credential selected for ClientHello.
+message AuthCredential {
+  oneof credential {
+    KeyProof key_proof = 1;
+  }
+}
+
+// Reference product kind and product version reported by a protocol client.
+message ClientInfo {
+  string client_type = 1; // Registry: spaces-macos, spaces-ios, spaces-ipados,
+  // spaces-watchos, spaces-cli; extensions use reverse-DNS.
+  string client_version = 2;
+}
+
+// Durable authorization identity kind bound to an authenticated session.
+enum PrincipalKind {
+  PRINCIPAL_KIND_UNSPECIFIED = 0;
+  PRINCIPAL_KIND_HUMAN = 1;
+  PRINCIPAL_KIND_HOSTED_AGENT = 2;
+  PRINCIPAL_KIND_EXTERNAL_AGENT = 3;
+  PRINCIPAL_KIND_PAIRED_HOST = 4;
+}
+
+// Authenticated identity that the session acts as.
+message Principal {
+  string principal_uid = 1;
+  PrincipalKind kind = 2;
+  string display_name = 3;
+  repeated PrincipalKey keys = 4;
+  optional google.protobuf.Timestamp disabled_at = 5;
+  bool local_owner = 6;
+}
+
+message PrincipalKey {
+  PublicSigningKey public_key = 1;
+  bytes fingerprint_sha256 = 2;
+  string purpose_ref = 3; // registry: authentication, approval
+  google.protobuf.Timestamp created_at = 4;
+  optional google.protobuf.Timestamp removed_at = 5;
+}
+
+// Complete Host declaration for one versioned protocol surface.
+message Capability {
+  string name = 1;
+  uint32 version = 2;
+  repeated StreamCapability streams = 3;
+  map<string, uint64> limits = 4;
+}
+
+// Client request for one capability identity and version.
+message CapabilityRequest {
+  string name = 1;
+  uint32 version = 2;
+}
+
+// Effective transport and session resource limits.
+message Limits {
+  uint32 max_frame_bytes = 1;
+  google.protobuf.Duration ping_interval = 2;
+  google.protobuf.Duration handshake_deadline = 3;
+  uint32 max_inflight_requests = 4;
+  uint32 max_subscriptions = 5;
+}
+
+// Host-first session offer and single-use authentication challenge.
+message ServerHello {
+  string host_uid = 1;
+  string host_display_name = 2;
+  uint32 max_revision = 3;
+  uint32 min_revision = 4;
+  repeated Capability capabilities = 5;
+  bytes auth_challenge = 6;
+  Limits limits = 7;
+  repeated SigningAlgorithm auth_signing_algorithms = 8;
+  PublicSigningKey host_signing_key = 9;
+}
+
+// Client revision/capability selection and authentication proof.
+message ClientHello {
+  uint32 revision = 1;
+  ClientInfo client = 2;
+  repeated CapabilityRequest requested_capabilities = 3;
+  AuthCredential auth = 4;
+}
+
+// Canonical value object signed during session authentication.
+message SessionAuthTranscript {
+  ServerHello server_hello = 1;
+  ClientHello client_hello = 2;
+}
+
+// Successful session handshake result.
+message Welcome {
+  string session_uid = 1;
+  uint32 revision = 2;
+  Principal principal = 3;
+  repeated Capability granted_capabilities = 4;
+  Limits limits = 5;
+}
+
+// Unary RPC request envelope carried inside a Frame.
+message Request {
+  string request_uid = 1;
+  string method = 2;
+  google.protobuf.Any payload = 3;
+  google.protobuf.Duration deadline = 4;
+}
+
+// Exactly one success payload or Error for a Request.
+message Response {
+  string request_uid = 1;
+  oneof result {
+    google.protobuf.Any payload = 2;
+    Error error = 3;
+  }
+}
+
+// Transport keepalive request.
+message Ping {
+  uint64 nonce = 1;
+}
+
+// Transport keepalive response echoing Ping.nonce.
+message Pong {
+  uint64 nonce = 1;
+}
+
+// Graceful connection-drain instruction.
+message GoAway {
+  string reason = 1; // free-form: human-readable drain context
+  google.protobuf.Duration retry_after = 2;
+  bool drain = 3;
+}

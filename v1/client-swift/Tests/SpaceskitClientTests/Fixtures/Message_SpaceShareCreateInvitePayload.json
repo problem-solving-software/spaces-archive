@@ -1,0 +1,11 @@
+{
+  "type": "test_spacesharecreateinvitepayload",
+  "id": "msg-spacesharecreateinvitepayload-001",
+  "ts": "2026-03-13T22:07:19.235Z",
+  "payload": {
+    "apiVersion": "sample-apiVersion",
+    "spaceId": "sample-spaceId",
+    "mode": "read_only",
+    "expiresInSeconds": 3.14
+  }
+}

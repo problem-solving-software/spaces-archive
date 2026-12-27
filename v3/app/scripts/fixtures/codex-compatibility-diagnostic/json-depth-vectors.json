@@ -1,0 +1,6 @@
+[
+  {"depth":100,"accept":true},
+  {"depth":101,"accept":true},
+  {"depth":128,"accept":true},
+  {"depth":129,"accept":false}
+]

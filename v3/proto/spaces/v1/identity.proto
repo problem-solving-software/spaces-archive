@@ -1,0 +1,43 @@
+syntax = "proto3";
+
+package spaces.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// Lifecycle state for a live Space record. Deleted Spaces retain only a Host tombstone.
+enum SpaceStatus {
+  SPACE_STATUS_UNSPECIFIED = 0;
+  SPACE_STATUS_ACTIVE = 1;
+  SPACE_STATUS_ARCHIVED = 2;
+}
+
+// A workspace and conversation container owned by one Host.
+message Space {
+  string space_uid = 1;
+  string name = 2;
+  SpaceStatus status = 3;
+  string default_thread_uid = 4;
+  string created_by_participant_uid = 5;
+  google.protobuf.Timestamp created_at = 6;
+  google.protobuf.Timestamp updated_at = 7;
+  optional google.protobuf.Timestamp archived_at = 8;
+}
+
+// The durable attribution kind of a Participant.
+enum ParticipantKind {
+  PARTICIPANT_KIND_UNSPECIFIED = 0;
+  PARTICIPANT_KIND_HUMAN = 1;
+  PARTICIPANT_KIND_HOSTED_AGENT = 2;
+  PARTICIPANT_KIND_EXTERNAL_AGENT = 3;
+}
+
+// A human or agent identity that can be admitted to a Space roster.
+message Participant {
+  string participant_uid = 1;
+  ParticipantKind kind = 2;
+  string display_name = 3;
+  optional string agent_uid = 4;
+  optional string principal_uid = 5;
+  google.protobuf.Timestamp created_at = 6;
+  optional google.protobuf.Timestamp deactivated_at = 7;
+}

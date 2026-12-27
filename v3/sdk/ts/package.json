@@ -1,0 +1,24 @@
+{
+  "name": "@spaceskit/protocol",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "sideEffects": false,
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./spaces/v1/*": {
+      "types": "./src/gen/spaces/v1/*_pb.ts",
+      "default": "./src/gen/spaces/v1/*_pb.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "bun ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@bufbuild/protobuf": "2.12.1"
+  }
+}

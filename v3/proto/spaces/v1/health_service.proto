@@ -1,0 +1,55 @@
+syntax = "proto3";
+
+package spaces.v1;
+
+import "google/protobuf/timestamp.proto";
+
+enum HealthState {
+  HEALTH_STATE_UNSPECIFIED = 0;
+  HEALTH_STATE_HEALTHY = 1;
+  HEALTH_STATE_DEGRADED = 2;
+  HEALTH_STATE_UNAVAILABLE = 3;
+}
+
+message SubsystemHealth {
+  string subsystem_ref = 1;
+  HealthState state = 2;
+  optional string diagnostic_ref = 3;
+}
+
+message GetHealthRequest {}
+
+enum HostedProviderConfiguration {
+  HOSTED_PROVIDER_CONFIGURATION_UNSPECIFIED = 0;
+  HOSTED_PROVIDER_CONFIGURATION_NOT_CONFIGURED = 1;
+  HOSTED_PROVIDER_CONFIGURATION_CONFIGURED = 2;
+}
+
+enum HostedProviderReadiness {
+  HOSTED_PROVIDER_READINESS_UNSPECIFIED = 0;
+  HOSTED_PROVIDER_READINESS_UNKNOWN = 1;
+  HOSTED_PROVIDER_READINESS_READY = 2;
+  HOSTED_PROVIDER_READINESS_UNAVAILABLE = 3;
+}
+
+message HostedProviderStatus {
+  string harness_ref = 1;
+  HostedProviderConfiguration configuration = 2;
+  HostedProviderReadiness readiness = 3;
+  optional string diagnostic_ref = 4;
+}
+
+message HostedProviderInventory {
+  repeated HostedProviderStatus providers = 1;
+}
+
+message GetHealthResponse {
+  HealthState state = 1;
+  repeated SubsystemHealth subsystems = 2;
+  google.protobuf.Timestamp checked_at = 3;
+  optional HostedProviderInventory hosted_provider_inventory = 4;
+}
+
+service HealthService {
+  rpc GetHealth(GetHealthRequest) returns (GetHealthResponse);
+}

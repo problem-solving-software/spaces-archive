@@ -1,0 +1,64 @@
+{
+  "encoding": "spaces.canonical-proto.v1",
+  "vectors": [
+    {
+      "name": "error-retryable-duration",
+      "type": "spaces.v1.Error",
+      "message": {
+        "code": "ERROR_CODE_RESOURCE_EXHAUSTED",
+        "message": "retry later",
+        "retryable": true,
+        "retry_after": {
+          "seconds": "12",
+          "nanos": 345000000
+        },
+        "details": []
+      },
+      "canonical_binary_hex": "0807120b7265747279206c6174657218012208080c10c090c1a401"
+    },
+    {
+      "name": "space-all-fields",
+      "type": "spaces.v1.Space",
+      "message": {
+        "space_uid": "spc_018f0e7e2a0b7cc09f3b4d5e6f708192",
+        "name": "Foundation α",
+        "status": "SPACE_STATUS_ARCHIVED",
+        "default_thread_uid": "thr_018f0e7e2a0b7cc09f3b4d5e6f708193",
+        "created_by_participant_uid": "prt_018f0e7e2a0b7cc09f3b4d5e6f708194",
+        "created_at": {
+          "seconds": "1700000000",
+          "nanos": 123456789
+        },
+        "updated_at": {
+          "seconds": "1700000123",
+          "nanos": 0
+        },
+        "archived_at": {
+          "seconds": "1700000456",
+          "nanos": 987654321
+        }
+      },
+      "canonical_binary_hex": "0a247370635f3031386630653765326130623763633039663362346435653666373038313932120d466f756e646174696f6e20ceb1180222247468725f30313866306537653261306237636330396633623464356536663730383139332a247072745f3031386630653765326130623763633039663362346435653666373038313934320b0880e2cfaa0610959aef3a3a0608fbe2cfaa06420c08c8e5cfaa0610b1d1f9d603"
+    },
+    {
+      "name": "stream-capability-bounded",
+      "type": "spaces.v1.StreamCapability",
+      "message": {
+        "kind": "STREAM_KIND_TERMINAL_OUTPUT",
+        "delivery_class": "STREAM_DELIVERY_CLASS_LOSSY",
+        "retention_floor": {
+          "mode": "STREAM_RETENTION_MODE_BOUNDED",
+          "minimum_events": "2048",
+          "minimum_bytes": "2097152",
+          "minimum_age": {
+            "seconds": "30",
+            "nanos": 250000000
+          }
+        },
+        "max_queue_events": 64,
+        "max_queue_bytes": "1048576"
+      },
+      "canonical_binary_hex": "080410021a13080210801018808080012207081e1080e59a77204028808040"
+    }
+  ]
+}

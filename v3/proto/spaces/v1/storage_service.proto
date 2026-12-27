@@ -1,0 +1,186 @@
+syntax = "proto3";
+package spaces.v1;
+
+import "google/protobuf/timestamp.proto";
+import "spaces/v1/conversation_types.proto";
+import "spaces/v1/storage_types.proto";
+
+service ArtifactService {
+  rpc CreateArtifact(CreateArtifactRequest) returns (CreateArtifactResponse);
+  rpc GetArtifact(GetArtifactRequest) returns (GetArtifactResponse);
+  rpc ListArtifacts(ListArtifactsRequest) returns (ListArtifactsResponse);
+  rpc ArchiveArtifact(ArchiveArtifactRequest) returns (ArchiveArtifactResponse);
+  rpc BeginArtifactUpload(BeginArtifactUploadRequest) returns (BeginArtifactUploadResponse);
+  rpc BeginArtifactDownload(BeginArtifactDownloadRequest) returns (BeginArtifactDownloadResponse);
+  rpc GetStoreStatus(GetStoreStatusRequest) returns (GetStoreStatusResponse);
+}
+service MemoryService {
+  rpc WriteMemoryEntry(WriteMemoryEntryRequest) returns (WriteMemoryEntryResponse);
+  rpc GetMemoryEntry(GetMemoryEntryRequest) returns (GetMemoryEntryResponse);
+  rpc QueryMemory(QueryMemoryRequest) returns (QueryMemoryResponse);
+  rpc ArchiveMemoryEntry(ArchiveMemoryEntryRequest) returns (ArchiveMemoryEntryResponse);
+}
+service TransferService {
+  rpc GetTransfer(GetTransferRequest) returns (GetTransferResponse);
+  rpc SendChunk(SendChunkRequest) returns (SendChunkResponse);
+  rpc CommitTransfer(CommitTransferRequest) returns (CommitTransferResponse);
+  rpc AbortTransfer(AbortTransferRequest) returns (AbortTransferResponse);
+}
+service BundleService {
+  rpc ExportSpace(ExportSpaceRequest) returns (ExportSpaceResponse);
+  rpc ImportSpace(ImportSpaceRequest) returns (ImportSpaceResponse);
+}
+message CreateArtifactRequest {
+  string space_uid = 1;
+  ArtifactKind kind = 2;
+  string name = 3;
+  string description = 4;
+  string idempotency_key = 5;
+}
+message CreateArtifactResponse {
+  Artifact artifact = 1;
+}
+message GetArtifactRequest {
+  string artifact_uid = 1;
+}
+message GetArtifactResponse {
+  Artifact artifact = 1;
+  repeated ArtifactVersion versions = 2;
+}
+message ListArtifactsRequest {
+  string space_uid = 1;
+  repeated ArtifactKind kinds = 2;
+  uint32 limit = 3;
+  optional string cursor = 4;
+  bool include_archived = 5;
+}
+message ListArtifactsResponse {
+  repeated Artifact artifacts = 1;
+  optional string next_cursor = 2;
+  uint64 as_of_seq = 3;
+}
+message ArchiveArtifactRequest {
+  string artifact_uid = 1;
+  string idempotency_key = 2;
+}
+message ArchiveArtifactResponse {
+  Artifact artifact = 1;
+}
+message BeginArtifactUploadRequest {
+  string artifact_uid = 1;
+  string media_type = 2; // registry: IANA media type
+  uint64 size_bytes = 3;
+  bytes content_sha256 = 4;
+  optional string turn_uid = 5;
+  optional string dispatch_uid = 6;
+  string idempotency_key = 7;
+}
+message BeginArtifactUploadResponse {
+  Transfer transfer = 1;
+}
+message BeginArtifactDownloadRequest {
+  string artifact_uid = 1;
+  optional uint32 version = 2;
+  string idempotency_key = 3;
+}
+message BeginArtifactDownloadResponse {
+  Transfer transfer = 1;
+}
+message GetStoreStatusRequest {
+  string space_uid = 1;
+}
+message GetStoreStatusResponse {
+  StoreStatus status = 1;
+}
+message WriteMemoryEntryRequest {
+  string space_uid = 1;
+  MemoryEntryKind kind = 2;
+  repeated ContentPart parts = 3;
+  repeated string tags = 4;
+  optional string key = 5;
+  optional string supersedes_memory_entry_uid = 6;
+  optional google.protobuf.Timestamp expires_at = 7;
+  string idempotency_key = 8;
+}
+message WriteMemoryEntryResponse {
+  MemoryEntry entry = 1;
+}
+message GetMemoryEntryRequest {
+  string memory_entry_uid = 1;
+}
+message GetMemoryEntryResponse {
+  MemoryEntry entry = 1;
+}
+message QueryMemoryRequest {
+  string space_uid = 1;
+  repeated MemoryEntryKind kinds = 2;
+  repeated string tags = 3;
+  repeated string keys = 4;
+  bool include_superseded = 5;
+  bool include_archived = 6;
+  optional google.protobuf.Timestamp created_after_at = 7;
+  optional google.protobuf.Timestamp created_before_at = 8;
+  uint32 limit = 9;
+  optional string cursor = 10;
+}
+message QueryMemoryResponse {
+  repeated MemoryEntry entries = 1;
+  optional string next_cursor = 2;
+  uint64 as_of_seq = 3;
+}
+message ArchiveMemoryEntryRequest {
+  string memory_entry_uid = 1;
+  string idempotency_key = 2;
+}
+message ArchiveMemoryEntryResponse {
+  MemoryEntry entry = 1;
+}
+message GetTransferRequest {
+  string transfer_uid = 1;
+}
+message GetTransferResponse {
+  Transfer transfer = 1;
+}
+message SendChunkRequest {
+  string transfer_uid = 1;
+  uint64 chunk_index = 2;
+  bytes data = 3;
+}
+message SendChunkResponse {
+  Transfer transfer = 1;
+}
+message CommitTransferRequest {
+  string transfer_uid = 1;
+  string idempotency_key = 2;
+}
+message CommitTransferResponse {
+  Transfer transfer = 1;
+  optional ArtifactVersion created_version = 2;
+}
+message AbortTransferRequest {
+  string transfer_uid = 1;
+  string idempotency_key = 2;
+}
+message AbortTransferResponse {
+  Transfer transfer = 1;
+}
+message ExportSpaceRequest {
+  string space_uid = 1;
+  oneof export_target {
+    BundleRecipient recipient = 2;
+    LocalPlaintextBackup local_plaintext_backup = 3;
+  }
+  string idempotency_key = 4;
+}
+message ExportSpaceResponse {
+  Transfer transfer = 1;
+}
+message ImportSpaceRequest {
+  uint64 size_bytes = 1;
+  bytes content_sha256 = 2;
+  string idempotency_key = 3;
+  optional string local_plaintext_confirmation_ref = 4;
+}
+message ImportSpaceResponse {
+  Transfer transfer = 1;
+}

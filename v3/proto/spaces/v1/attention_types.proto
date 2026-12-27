@@ -1,0 +1,151 @@
+syntax = "proto3";
+package spaces.v1;
+
+import "google/protobuf/timestamp.proto";
+import "spaces/v1/conversation_types.proto";
+
+enum AgentPresenceState {
+  AGENT_PRESENCE_STATE_UNSPECIFIED = 0;
+  AGENT_PRESENCE_STATE_WORKING = 1;
+  AGENT_PRESENCE_STATE_WAITING_ASK = 2;
+  AGENT_PRESENCE_STATE_IDLE = 3;
+  AGENT_PRESENCE_STATE_DISCONNECTED = 4;
+}
+message AgentSessionActivity {
+  string agent_session_uid = 1;
+  AgentPresenceState state = 2;
+  string space_uid = 3;
+  string thread_uid = 4;
+  optional string turn_uid = 5;
+  optional string dispatch_uid = 6;
+  optional string terminal_uid = 7;
+  optional string provider_session_ref = 8;
+  optional string pending_ask_uid = 9;
+  google.protobuf.Timestamp state_changed_at = 10;
+}
+message AgentPresence {
+  string participant_uid = 1;
+  AgentPresenceState state = 2;
+  optional string space_uid = 3;
+  optional string turn_uid = 4;
+  optional string dispatch_uid = 5;
+  optional string terminal_uid = 6;
+  optional string provider_session_ref = 7;
+  optional string pending_ask_uid = 8;
+  google.protobuf.Timestamp state_changed_at = 9;
+  optional string thread_uid = 10;
+  repeated AgentSessionActivity activities = 11;
+}
+enum HumanAttention {
+  HUMAN_ATTENTION_UNSPECIFIED = 0;
+  HUMAN_ATTENTION_ACTIVE = 1;
+  HUMAN_ATTENTION_INACTIVE = 2;
+}
+message HumanPresence {
+  string participant_uid = 1;
+  string client_uid = 2;
+  optional string focused_space_uid = 3;
+  HumanAttention attention = 4;
+  google.protobuf.Timestamp reported_at = 5;
+  optional string focused_thread_uid = 6;
+}
+message PendingAskRef {
+  string ask_uid = 1;
+  string space_uid = 2;
+  AskKind kind = 3;
+  string asking_participant_uid = 4;
+  optional google.protobuf.Timestamp expires_at = 5;
+  uint64 raised_seq = 6;
+  string thread_uid = 7;
+}
+message ThreadAttention {
+  string thread_uid = 1;
+  string space_uid = 2;
+  string title = 3;
+  ThreadStatus status = 4;
+  google.protobuf.Timestamp last_activity_at = 5;
+  uint32 unread_event_count = 6;
+  uint32 active_agent_count = 7;
+  uint32 pending_ask_count = 8;
+  uint32 failed_dispatch_count = 9;
+  uint32 active_work_item_count = 10;
+}
+message RecentResultRef {
+  string dispatch_uid = 1;
+  string space_uid = 2;
+  string thread_uid = 3;
+  DispatchStatus status = 4;
+  google.protobuf.Timestamp completed_at = 5;
+  uint64 completed_seq = 6;
+}
+message AttentionProjection {
+  bool complete = 1;
+  uint32 omitted_agent_count = 2;
+  uint32 omitted_agent_activity_count = 3;
+  uint32 omitted_human_count = 4;
+  uint32 omitted_thread_count = 5;
+  uint32 omitted_read_cursor_count = 6;
+  uint32 omitted_recent_result_count = 7;
+  uint32 omitted_observed_session_count = 8;
+}
+message AttentionSnapshot {
+  repeated AgentPresence agents = 1;
+  repeated HumanPresence humans = 2;
+  repeated PendingAskRef pending_asks = 3;
+  repeated ReadCursor read_cursors = 4;
+  repeated ThreadAttention threads = 5;
+  AttentionProjection projection = 6;
+  repeated RecentResultRef recent_results = 7;
+  repeated ObservedSession observed_sessions = 8;
+}
+
+enum ObservationEvidenceKind {
+  OBSERVATION_EVIDENCE_KIND_UNSPECIFIED = 0;
+  OBSERVATION_EVIDENCE_KIND_SESSION_STARTED = 1;
+  OBSERVATION_EVIDENCE_KIND_INPUT_SUBMITTED = 2;
+  OBSERVATION_EVIDENCE_KIND_PERMISSION_REQUESTED = 3;
+  OBSERVATION_EVIDENCE_KIND_IDLE_PROMPT = 4;
+  OBSERVATION_EVIDENCE_KIND_RESPONSE_STOPPED = 5;
+  OBSERVATION_EVIDENCE_KIND_SESSION_ENDED = 6;
+}
+
+enum ObservationFreshness {
+  OBSERVATION_FRESHNESS_UNSPECIFIED = 0;
+  OBSERVATION_FRESHNESS_RECENT = 1;
+  OBSERVATION_FRESHNESS_STALE = 2;
+  OBSERVATION_FRESHNESS_UNKNOWN = 3;
+}
+
+// Normalized, UNTRUSTED report of how an observed provider session was launched, derived by the
+// signed observation helper from its own process environment. It never proves a human, provider
+// authorship or execution authority (spec 05). Never a raw provider value.
+enum ReportedLaunchClassification {
+  REPORTED_LAUNCH_CLASSIFICATION_UNSPECIFIED = 0;
+  REPORTED_LAUNCH_CLASSIFICATION_UNKNOWN = 1;
+  REPORTED_LAUNCH_CLASSIFICATION_INTERACTIVE_SURFACE = 2;
+  REPORTED_LAUNCH_CLASSIFICATION_AUTOMATION = 3;
+  REPORTED_LAUNCH_CLASSIFICATION_CONFLICTING = 4;
+}
+
+message ObservedHumanNeed {
+  ObservationEvidenceKind kind = 1;
+  google.protobuf.Timestamp received_at = 2;
+}
+
+message ObservedSession {
+  string observed_session_uid = 1;
+  string observation_source_uid = 2;
+  string provider_ref = 3;
+  string provider_session_ref = 4;
+  ObservationEvidenceKind last_evidence_kind = 5;
+  google.protobuf.Timestamp last_evidence_received_at = 6;
+  ObservationFreshness freshness = 7;
+  optional ObservedHumanNeed reported_need = 8;
+  optional string space_uid = 9;
+  optional string thread_uid = 10;
+  ReportedLaunchClassification reported_launch_classification = 11;
+  // Latest Host receipt time among accepted INPUT_SUBMITTED reports whose own reported
+  // classification was INTERACTIVE_SURFACE; absent when none, or when the row is CONFLICTING.
+  // An untrusted report; never evidence of human activity.
+  optional google.protobuf.Timestamp last_reported_input_received_at = 12;
+}

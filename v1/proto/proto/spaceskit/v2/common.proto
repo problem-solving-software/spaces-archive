@@ -1,0 +1,200 @@
+syntax = "proto3";
+
+package spaceskit.v2;
+
+import "google/protobuf/timestamp.proto";
+
+// ---------------------------------------------------------------------------
+// Core enums
+// ---------------------------------------------------------------------------
+
+enum RuntimePermissionMode {
+  RUNTIME_PERMISSION_MODE_UNSPECIFIED = 0;
+  RUNTIME_PERMISSION_MODE_SANDBOX = 1;
+  RUNTIME_PERMISSION_MODE_FULL_ACCESS = 2;
+  RUNTIME_PERMISSION_MODE_DEVELOPER = 3;
+}
+
+enum BehaviorProfile {
+  BEHAVIOR_PROFILE_UNSPECIFIED = 0;
+  BEHAVIOR_PROFILE_STANDARD = 1;
+  BEHAVIOR_PROFILE_STRICT = 2;
+  BEHAVIOR_PROFILE_AUTONOMOUS = 3;
+}
+
+enum SpaceContextMode {
+  SPACE_CONTEXT_MODE_UNSPECIFIED = 0;
+  SPACE_CONTEXT_MODE_WORKSPACE_DEFAULT = 1;
+  SPACE_CONTEXT_MODE_PROJECT_PATH = 2;
+  SPACE_CONTEXT_MODE_NO_CONTEXT = 3;
+}
+
+enum SpaceStatus {
+  SPACE_STATUS_UNSPECIFIED = 0;
+  SPACE_STATUS_CREATED = 1;
+  SPACE_STATUS_ACTIVE = 2;
+  SPACE_STATUS_PAUSED = 3;
+  SPACE_STATUS_COMPLETED = 4;
+  SPACE_STATUS_FAILED = 5;
+  SPACE_STATUS_ARCHIVED = 6;
+  SPACE_STATUS_DELETED = 7;
+}
+
+enum TurnModelStrategy {
+  TURN_MODEL_STRATEGY_UNSPECIFIED = 0;
+  TURN_MODEL_STRATEGY_SEQUENTIAL_ALL = 1;
+  TURN_MODEL_STRATEGY_PRIMARY_ONLY = 2;
+  TURN_MODEL_STRATEGY_FIRST_SUCCESS = 3;
+  TURN_MODEL_STRATEGY_ROUND_ROBIN = 4;
+  TURN_MODEL_STRATEGY_PARALLEL_RACE = 5;
+  TURN_MODEL_STRATEGY_DEBATE_SYNTHESIS = 6;
+  TURN_MODEL_STRATEGY_ADAPTIVE_AUTO = 7;
+}
+
+enum ConversationTopology {
+  CONVERSATION_TOPOLOGY_UNSPECIFIED = 0;
+  CONVERSATION_TOPOLOGY_DIRECT = 1;
+  CONVERSATION_TOPOLOGY_SHARED_TEAM_CHAT = 2;
+  CONVERSATION_TOPOLOGY_BROADCAST_TEAM = 3;
+}
+
+enum TurnExecutionMode {
+  TURN_EXECUTION_MODE_UNSPECIFIED = 0;
+  TURN_EXECUTION_MODE_ASK = 1;
+  TURN_EXECUTION_MODE_PLAN = 2;
+  TURN_EXECUTION_MODE_EXECUTE = 3;
+}
+
+enum ReasoningEffort {
+  REASONING_EFFORT_UNSPECIFIED = 0;
+  REASONING_EFFORT_LOW = 1;
+  REASONING_EFFORT_MEDIUM = 2;
+  REASONING_EFFORT_HIGH = 3;
+}
+
+enum TranscriptVisibility {
+  TRANSCRIPT_VISIBILITY_UNSPECIFIED = 0;
+  TRANSCRIPT_VISIBILITY_VISIBLE = 1;
+  TRANSCRIPT_VISIBILITY_ACTIVITY_ONLY = 2;
+  TRANSCRIPT_VISIBILITY_SUMMARY = 3;
+}
+
+enum VoiceIntentType {
+  VOICE_INTENT_TYPE_UNSPECIFIED = 0;
+  VOICE_INTENT_TYPE_SPACE_CONTENT = 1;
+  VOICE_INTENT_TYPE_ORCHESTRATION_COMMAND = 2;
+  VOICE_INTENT_TYPE_CLARIFICATION_REQUIRED = 3;
+}
+
+enum VoiceProviderSource {
+  VOICE_PROVIDER_SOURCE_UNSPECIFIED = 0;
+  VOICE_PROVIDER_SOURCE_MANAGED = 1;
+  VOICE_PROVIDER_SOURCE_BYOK = 2;
+  VOICE_PROVIDER_SOURCE_LOCAL_MODEL = 3;
+  VOICE_PROVIDER_SOURCE_APPLE_SPEECH = 4;
+}
+
+enum VoiceFallbackReason {
+  VOICE_FALLBACK_REASON_UNSPECIFIED = 0;
+  VOICE_FALLBACK_REASON_DEFAULT = 1;
+  VOICE_FALLBACK_REASON_MANUAL_OVERRIDE = 2;
+  VOICE_FALLBACK_REASON_QUOTA_FALLBACK = 3;
+  VOICE_FALLBACK_REASON_LOCAL_FORCED = 4;
+}
+
+enum VoiceChannel {
+  VOICE_CHANNEL_UNSPECIFIED = 0;
+  VOICE_CHANNEL_STT = 1;
+  VOICE_CHANNEL_TTS = 2;
+}
+
+enum VoiceProviderHealthStatus {
+  VOICE_PROVIDER_HEALTH_STATUS_UNSPECIFIED = 0;
+  VOICE_PROVIDER_HEALTH_STATUS_UNKNOWN = 1;
+  VOICE_PROVIDER_HEALTH_STATUS_HEALTHY = 2;
+  VOICE_PROVIDER_HEALTH_STATUS_DEGRADED = 3;
+  VOICE_PROVIDER_HEALTH_STATUS_UNAVAILABLE = 4;
+}
+
+enum CoordinatorRole {
+  COORDINATOR_ROLE_UNSPECIFIED = 0;
+  COORDINATOR_ROLE_GLOBAL_COORDINATOR = 1;
+  COORDINATOR_ROLE_SPACE_MODERATOR = 2;
+}
+
+enum AgentCallMode {
+  AGENT_CALL_MODE_UNSPECIFIED = 0;
+  AGENT_CALL_MODE_HANDOFF = 1;
+  AGENT_CALL_MODE_ASSIGN = 2;
+  AGENT_CALL_MODE_MESSAGE = 3;
+}
+
+enum AgentCallStatus {
+  AGENT_CALL_STATUS_UNSPECIFIED = 0;
+  AGENT_CALL_STATUS_PENDING = 1;
+  AGENT_CALL_STATUS_RUNNING = 2;
+  AGENT_CALL_STATUS_COMPLETED = 3;
+  AGENT_CALL_STATUS_FAILED = 4;
+  AGENT_CALL_STATUS_CANCELED = 5;
+}
+
+enum CapabilityApprovalStatus {
+  CAPABILITY_APPROVAL_STATUS_UNSPECIFIED = 0;
+  CAPABILITY_APPROVAL_STATUS_PROPOSED = 1;
+  CAPABILITY_APPROVAL_STATUS_APPROVED = 2;
+  CAPABILITY_APPROVAL_STATUS_REJECTED = 3;
+  CAPABILITY_APPROVAL_STATUS_DEPRECATED = 4;
+}
+
+enum AppDestination {
+  APP_DESTINATION_UNSPECIFIED = 0;
+  APP_DESTINATION_OVERVIEW = 1;
+  APP_DESTINATION_SPACE = 2;
+  APP_DESTINATION_GATEWAY = 3;
+  APP_DESTINATION_SCHEDULER = 4;
+  APP_DESTINATION_SETTINGS = 5;
+}
+
+// ---------------------------------------------------------------------------
+// Core messages
+// ---------------------------------------------------------------------------
+
+message Ack {
+  string api_version = 1;
+  bool ok = 2;
+  string message = 3;
+}
+
+message AppNavigateEvent {
+  AppDestination destination = 1;
+  string gateway_id = 2;
+  string space_id = 3;
+  string job_id = 4;
+  string prompt_text = 5;
+}
+
+message ErrorInfo {
+  string code = 1;
+  string message = 2;
+  bool recoverable = 3;
+}
+
+message RuntimePolicy {
+  RuntimePermissionMode permission_mode = 1;
+  BehaviorProfile behavior_profile = 2;
+  bool full_access_warning_accepted = 3;
+  bool developer_warning_accepted = 4;
+  google.protobuf.Timestamp updated_at = 5;
+}
+
+message SpaceContextBinding {
+  SpaceContextMode mode = 1;
+  string project_path = 2;
+  string effective_workspace_root = 3;
+}
+
+message VoicePolicy {
+  bool default_to_active_space = 1;
+  double command_confidence_threshold = 2;
+  double clarification_confidence_floor = 3;
+}

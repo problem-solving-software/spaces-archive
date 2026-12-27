@@ -1,0 +1,20 @@
+{
+  "spaceId": "sample-spaceId",
+  "spaceUid": "sample-spaceUid",
+  "mainAgentId": "sample-mainAgentId",
+  "mainAgentDefinitionId": "sample-mainAgentDefinitionId",
+  "mainProfileId": "sample-mainProfileId",
+  "assignedAgentDefinitionId": "sample-assignedAgentDefinitionId",
+  "assignedProfileId": "sample-assignedProfileId",
+  "providerHint": "sample-providerHint",
+  "status": "healthy",
+  "repaired": true,
+  "fallbackApplied": true,
+  "fallbackReason": "sample-fallbackReason",
+  "updatedAt": "sample-updatedAt",
+  "modelConfig": {
+    "preferredModels": [
+      "sample-modelId"
+    ]
+  }
+}

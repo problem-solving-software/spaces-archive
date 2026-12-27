@@ -1,0 +1,68 @@
+syntax = "proto3";
+
+package spaceskit.v2;
+
+import "spaceskit/v2/space_admin_messages.proto";
+import "spaceskit/v2/space_collaboration_messages.proto";
+import "spaceskit/v2/space_template_messages.proto";
+
+service SpaceService {
+  // --- Space lifecycle ---
+  rpc CreateSpace(CreateSpaceRequest) returns (CreateSpaceResponse);
+  rpc GetSpace(GetSpaceRequest) returns (GetSpaceResponse);
+  rpc ListSpaces(ListSpacesRequest) returns (ListSpacesResponse);
+  rpc SetSpaceContextBinding(SetSpaceContextBindingRequest) returns (SetSpaceContextBindingResponse);
+  rpc SetSpaceBehaviorProfile(SetSpaceBehaviorProfileRequest) returns (SetSpaceBehaviorProfileResponse);
+  rpc SetSpaceVoicePolicy(SetSpaceVoicePolicyRequest) returns (SetSpaceVoicePolicyResponse);
+  rpc SetThinkingCapturePolicy(SetThinkingCapturePolicyRequest) returns (SetThinkingCapturePolicyResponse);
+  rpc GetSpaceMemoryPolicy(GetSpaceMemoryPolicyRequest) returns (GetSpaceMemoryPolicyResponse);
+  rpc SetSpaceMemoryPolicy(SetSpaceMemoryPolicyRequest) returns (SetSpaceMemoryPolicyResponse);
+  rpc EndIncognitoSession(EndIncognitoSessionRequest) returns (EndIncognitoSessionResponse);
+  rpc SetTurnModelConfig(SetTurnModelConfigRequest) returns (SetTurnModelConfigResponse);
+  rpc SetSecurityPolicy(SetSecurityPolicyRequest) returns (SetSecurityPolicyResponse);
+  rpc ArchiveSpace(ArchiveSpaceRequest) returns (ArchiveSpaceResponse);
+  rpc DeleteSpace(DeleteSpaceRequest) returns (DeleteSpaceResponse);
+
+  // --- Agent provisioning ---
+  rpc AddAgent(AddAgentRequest) returns (AddAgentResponse);
+  rpc RemoveAgent(RemoveAgentRequest) returns (RemoveAgentResponse);
+  rpc UpdateAgentAssignment(UpdateAgentAssignmentRequest) returns (UpdateAgentAssignmentResponse);
+  rpc ListAgentAssignments(ListAgentAssignmentsRequest) returns (ListAgentAssignmentsResponse);
+  rpc GetMcpEndpoint(GetMcpEndpointRequest) returns (GetMcpEndpointResponse);
+  rpc SetMcpEndpoint(SetMcpEndpointRequest) returns (SetMcpEndpointResponse);
+  rpc ClearMcpEndpoint(ClearMcpEndpointRequest) returns (ClearMcpEndpointResponse);
+  rpc DiscoverMcpAgents(DiscoverMcpAgentsRequest) returns (DiscoverMcpAgentsResponse);
+  rpc ApproveMcpAgent(ApproveMcpAgentRequest) returns (ApproveMcpAgentResponse);
+  rpc AddSpaceSkill(AddSpaceSkillRequest) returns (AddSpaceSkillResponse);
+  rpc RemoveSpaceSkill(RemoveSpaceSkillRequest) returns (RemoveSpaceSkillResponse);
+  rpc ListSpaceSkills(ListSpaceSkillsRequest) returns (ListSpaceSkillsResponse);
+  rpc AddSpaceResource(AddSpaceResourceRequest) returns (AddSpaceResourceResponse);
+  rpc RemoveSpaceResource(RemoveSpaceResourceRequest) returns (RemoveSpaceResourceResponse);
+  rpc ListSpaceResources(ListSpaceResourcesRequest) returns (ListSpaceResourcesResponse);
+  rpc GetSpaceWorkspace(GetSpaceWorkspaceRequest) returns (GetSpaceWorkspaceResponse);
+  rpc SetSpaceWorkspace(SetSpaceWorkspaceRequest) returns (SetSpaceWorkspaceResponse);
+  rpc OpenWorkspace(OpenWorkspaceRequest) returns (OpenWorkspaceResponse);
+  rpc SetModeratorProfile(SetModeratorProfileRequest) returns (SetModeratorProfileResponse);
+  rpc ListSpaceTurns(ListSpaceTurnsRequest) returns (ListSpaceTurnsResponse);
+
+  // --- Session continuity ---
+  rpc ListResumableSessions(ListResumableSessionsRequest) returns (ListResumableSessionsResponse);
+  rpc ResumeSession(ResumeSessionRequest) returns (ResumeSessionResponse);
+
+  // --- Cross-space context sharing ---
+  rpc LinkSpaces(LinkSpacesRequest) returns (LinkSpacesResponse);
+  rpc UnlinkSpaces(UnlinkSpacesRequest) returns (UnlinkSpacesResponse);
+  rpc ShareSpaceContext(ShareSpaceContextRequest) returns (ShareSpaceContextResponse);
+  rpc PullSharedContext(PullSharedContextRequest) returns (PullSharedContextResponse);
+
+  // --- Zero-trust space sharing ---
+  rpc CreateShareInvite(CreateShareInviteRequest) returns (CreateShareInviteResponse);
+  rpc JoinShareInvite(JoinShareInviteRequest) returns (JoinShareInviteResponse);
+  rpc RevokeShareAccess(RevokeShareAccessRequest) returns (RevokeShareAccessResponse);
+  rpc ListSpaceParticipants(ListSpaceParticipantsRequest) returns (ListSpaceParticipantsResponse);
+
+  // --- Configurator templates ---
+  rpc PreviewSpaceTemplate(PreviewSpaceTemplateRequest) returns (PreviewSpaceTemplateResponse);
+  rpc CreateSpaceFromTemplate(CreateSpaceFromTemplateRequest) returns (CreateSpaceFromTemplateResponse);
+  rpc SaveSpaceTemplate(SaveSpaceTemplateRequest) returns (SaveSpaceTemplateResponse);
+}

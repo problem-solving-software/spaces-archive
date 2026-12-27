@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package spaces.v1;
+
+import "google/protobuf/timestamp.proto";
+import "spaces/v1/error.proto";
+import "spaces/v1/event_envelope.proto";
+import "spaces/v1/session.proto";
+
+// Exactly one Frame per WebSocket text frame, encoded as proto-JSON.
+message Frame {
+  string frame_uid = 1;
+  google.protobuf.Timestamp sent_at = 2;
+
+  oneof kind {
+    ServerHello server_hello = 10;
+    ClientHello client_hello = 11;
+    Welcome welcome = 12;
+    Request request = 13;
+    Response response = 14;
+    EventEnvelope stream_event = 15;
+    Ping ping = 16;
+    Pong pong = 17;
+    GoAway go_away = 18;
+    Error error = 19;
+  }
+}

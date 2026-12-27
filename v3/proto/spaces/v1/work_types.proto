@@ -1,0 +1,341 @@
+syntax = "proto3";
+
+package spaces.v1;
+
+import "google/protobuf/timestamp.proto";
+import "spaces/v1/conversation_types.proto";
+import "spaces/v1/error.proto";
+import "spaces/v1/stream_control.proto";
+
+enum WorkMode {
+  WORK_MODE_UNSPECIFIED = 0;
+  WORK_MODE_MANUAL = 1;
+  WORK_MODE_SUPERVISED = 2;
+  WORK_MODE_AUTONOMOUS = 3;
+}
+
+enum WorkItemState {
+  WORK_ITEM_STATE_UNSPECIFIED = 0;
+  WORK_ITEM_STATE_ACTIVE = 1;
+  WORK_ITEM_STATE_PAUSED = 2;
+  WORK_ITEM_STATE_RUNNING = 3;
+  WORK_ITEM_STATE_BLOCKED = 4;
+  WORK_ITEM_STATE_COMPLETED = 5;
+  WORK_ITEM_STATE_CANCELLED = 6;
+}
+
+enum WorkCancelReason {
+  WORK_CANCEL_REASON_UNSPECIFIED = 0;
+  WORK_CANCEL_REASON_USER_REQUESTED = 1;
+  WORK_CANCEL_REASON_AUTONOMY_STOPPED = 2;
+  WORK_CANCEL_REASON_WORK_ITEM_CANCELLED = 3;
+  WORK_CANCEL_REASON_DISPATCH_CANCELLED = 4;
+}
+
+message CommandSpec {
+  string command = 1;
+  optional string working_directory_path = 2;
+  uint64 timeout_ms = 3;
+}
+
+message VerificationContract {
+  repeated CommandSpec commands = 1;
+}
+
+message CronScheduleSpec {
+  string expression = 1;
+  string time_zone_ref = 2;
+  uint64 missed_run_grace_ms = 3;
+}
+
+enum ScheduleState {
+  SCHEDULE_STATE_UNSPECIFIED = 0;
+  SCHEDULE_STATE_ACTIVE = 1;
+  SCHEDULE_STATE_PAUSED = 2;
+  SCHEDULE_STATE_STOPPED = 3;
+}
+
+message Schedule {
+  string schedule_uid = 1;
+  string work_item_uid = 2;
+  CronScheduleSpec spec = 3;
+  ScheduleState state = 4;
+  optional google.protobuf.Timestamp next_run_at = 5;
+  optional google.protobuf.Timestamp last_evaluated_at = 6;
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+}
+
+message WorkItem {
+  string work_item_uid = 1;
+  string space_uid = 2;
+  string thread_uid = 3;
+  string title = 4;
+  repeated ContentPart prompt_parts = 5;
+  repeated string target_participant_uids = 6;
+  WorkMode mode = 7;
+  WorkItemState state = 8;
+  optional CommandSpec precheck = 9;
+  optional VerificationContract verification = 10;
+  optional Schedule schedule = 11;
+  optional string autonomy_session_uid = 12;
+  optional string budget_uid = 13;
+  string created_by_principal_uid = 14;
+  string created_by_participant_uid = 15;
+  optional string created_by_client_uid = 16;
+  optional string origin_turn_uid = 17;
+  optional string origin_dispatch_uid = 18;
+  optional string last_attempt_uid = 19;
+  google.protobuf.Timestamp created_at = 20;
+  google.protobuf.Timestamp updated_at = 21;
+  optional google.protobuf.Timestamp terminal_at = 22;
+  uint64 revision_count = 23;
+  optional WorkCancelReason cancel_reason = 24;
+  string execution_principal_uid = 25;
+  string execution_participant_uid = 26;
+  repeated string prior_autonomy_session_uids = 27;
+}
+
+enum WorkAttemptTrigger {
+  WORK_ATTEMPT_TRIGGER_UNSPECIFIED = 0;
+  WORK_ATTEMPT_TRIGGER_MANUAL = 1;
+  WORK_ATTEMPT_TRIGGER_SCHEDULED = 2;
+  WORK_ATTEMPT_TRIGGER_MISSED_WITHIN_GRACE = 3;
+}
+
+enum WorkAttemptState {
+  WORK_ATTEMPT_STATE_UNSPECIFIED = 0;
+  WORK_ATTEMPT_STATE_PENDING = 1;
+  WORK_ATTEMPT_STATE_PRECHECKING = 2;
+  WORK_ATTEMPT_STATE_DISPATCHED = 3;
+  WORK_ATTEMPT_STATE_BLOCKED = 4;
+  WORK_ATTEMPT_STATE_VERIFYING = 5;
+  WORK_ATTEMPT_STATE_SUCCEEDED = 6;
+  WORK_ATTEMPT_STATE_FAILED = 7;
+  WORK_ATTEMPT_STATE_SKIPPED = 8;
+  WORK_ATTEMPT_STATE_CANCELLED = 9;
+}
+
+enum WorkSkipReason {
+  WORK_SKIP_REASON_UNSPECIFIED = 0;
+  WORK_SKIP_REASON_PRECHECK_NONZERO = 1;
+  WORK_SKIP_REASON_PRECHECK_TIMEOUT = 2;
+  WORK_SKIP_REASON_MISSED_GRACE = 3;
+  WORK_SKIP_REASON_OVERLAP_ACTIVE = 4;
+  WORK_SKIP_REASON_AUTONOMY_INACTIVE = 5;
+  WORK_SKIP_REASON_POLICY_DENIED = 6;
+  WORK_SKIP_REASON_WORKER_UNAVAILABLE = 7;
+}
+
+message CommandResult {
+  optional int32 exit_code = 1;
+  bool timed_out = 2;
+  bytes stdout_tail = 3;
+  bytes stderr_tail = 4;
+  uint64 duration_ms = 5;
+  repeated string artifact_uids = 6;
+}
+
+message VerificationResult {
+  repeated CommandResult command_results = 1;
+  bool passed = 2;
+}
+
+message WorkAttempt {
+  string work_attempt_uid = 1;
+  string work_item_uid = 2;
+  string space_uid = 3;
+  WorkAttemptTrigger trigger = 4;
+  WorkAttemptState state = 5;
+  optional google.protobuf.Timestamp scheduled_at = 6;
+  optional string schedule_uid = 7;
+  optional string autonomy_session_uid = 8;
+  optional string dispatch_uid = 9;
+  optional CommandResult precheck_result = 10;
+  optional VerificationResult verification_result = 11;
+  optional WorkSkipReason skip_reason = 12;
+  optional Error terminal_error = 13;
+  google.protobuf.Timestamp created_at = 14;
+  google.protobuf.Timestamp updated_at = 15;
+  optional google.protobuf.Timestamp terminal_at = 16;
+  optional WorkCancelReason cancel_reason = 17;
+  repeated string prior_autonomy_session_uids = 18;
+}
+
+enum BridgeState {
+  BRIDGE_STATE_UNSPECIFIED = 0;
+  BRIDGE_STATE_ACTIVE = 1;
+  BRIDGE_STATE_PAUSED = 2;
+  BRIDGE_STATE_DEGRADED = 3;
+  BRIDGE_STATE_TOMBSTONED = 4;
+}
+
+message BridgeEventSelector {
+  uint32 envelope_arm_number = 1;
+  optional uint32 domain_arm_number = 2;
+}
+
+message BridgeFilter {
+  repeated BridgeEventSelector event_selectors = 1;
+  repeated string participant_uids = 2;
+  repeated string thread_uids = 3;
+}
+
+message WebhookDestination {
+  string https_url = 1;
+  optional string signing_secret_ref = 2;
+}
+
+message CommandDestination {
+  CommandSpec command = 1;
+}
+
+message BridgeDestination {
+  oneof destination {
+    WebhookDestination webhook = 1;
+    CommandDestination command = 2;
+  }
+}
+
+message Bridge {
+  string bridge_uid = 1;
+  string space_uid = 2;
+  string name = 3;
+  StreamRef source = 4;
+  BridgeFilter filter = 5;
+  BridgeDestination destination = 6;
+  BridgeState state = 7;
+  optional uint64 acknowledged_seq = 8;
+  uint32 consecutive_failure_count = 9;
+  optional google.protobuf.Timestamp retry_not_before_at = 10;
+  string created_by_principal_uid = 11;
+  string created_by_participant_uid = 12;
+  optional string created_by_client_uid = 13;
+  optional string autonomy_session_uid = 14;
+  google.protobuf.Timestamp created_at = 15;
+  google.protobuf.Timestamp updated_at = 16;
+  uint64 revision_count = 17;
+  string execution_principal_uid = 18;
+  string execution_participant_uid = 19;
+  repeated string prior_autonomy_session_uids = 20;
+}
+
+message BridgeConfiguration {
+  string bridge_uid = 1;
+  string space_uid = 2;
+  string name = 3;
+  StreamRef source = 4;
+  BridgeFilter filter = 5;
+  BridgeDestination destination = 6;
+  BridgeState state = 7;
+  optional string autonomy_session_uid = 8;
+  string execution_principal_uid = 9;
+  string execution_participant_uid = 10;
+  uint64 revision_count = 11;
+}
+
+message WorkEventActor {
+  optional string principal_uid = 1;
+  optional string participant_uid = 2;
+  optional string client_uid = 3;
+  bool host_system = 4;
+}
+
+message WorkItemCreated {
+  WorkItem work_item = 1;
+  WorkEventActor actor = 2;
+}
+
+message WorkItemUpdated {
+  WorkItem work_item = 1;
+  WorkEventActor actor = 2;
+}
+
+message WorkAttemptCreated {
+  WorkAttempt work_attempt = 1;
+  WorkEventActor actor = 2;
+}
+
+message WorkAttemptUpdated {
+  WorkAttempt work_attempt = 1;
+  WorkEventActor actor = 2;
+}
+
+message ScheduleUpdated {
+  Schedule schedule = 1;
+  WorkEventActor actor = 2;
+}
+
+message BridgeCreated {
+  BridgeConfiguration bridge = 1;
+  WorkEventActor actor = 2;
+}
+
+message BridgeUpdated {
+  BridgeConfiguration bridge = 1;
+  WorkEventActor actor = 2;
+}
+
+message BridgeDeliveryStateChanged {
+  string bridge_uid = 1;
+  StreamRef source = 2;
+  uint64 source_seq = 3;
+  optional uint64 acknowledged_seq = 4;
+  string result_ref = 5;
+  uint32 consecutive_failure_count = 6;
+  optional google.protobuf.Timestamp retry_not_before_at = 7;
+  WorkEventActor actor = 8;
+}
+
+message BoardEvent {
+  oneof event {
+    WorkItemCreated work_item_created = 1;
+    WorkItemUpdated work_item_updated = 2;
+    WorkAttemptCreated work_attempt_created = 3;
+    WorkAttemptUpdated work_attempt_updated = 4;
+    ScheduleUpdated schedule_updated = 5;
+    BridgeCreated bridge_created = 6;
+    BridgeUpdated bridge_updated = 7;
+    BridgeDeliveryStateChanged bridge_delivery_state_changed = 8;
+  }
+}
+
+message InvalidSchedule {
+  string field = 1; // registry: expression, time_zone_ref, or missed_run_grace_ms
+  string reason = 2; // registry: spec-08 invalid-schedule reasons
+}
+
+// Marker detail for a malformed cursor or one bound to a different query.
+// The empty shape intentionally reveals no principal, method, scope, or signature mismatch.
+message InvalidCursor {}
+
+message IdempotencyConflict {
+  string method_ref = 1;
+  bytes original_input_sha256 = 2;
+  bytes conflicting_input_sha256 = 3;
+}
+
+message WorkTransitionConflict {
+  string work_item_uid = 1;
+  WorkItemState current_state = 2;
+  uint64 current_revision_count = 3;
+}
+
+message AutonomyInactive {
+  string autonomy_session_uid = 1;
+}
+
+message BridgeSourceUnsupported {
+  StreamRef source = 1;
+}
+
+message BridgeDestinationDenied {
+  string reason = 1; // registry: spec-08 destination-denial reasons
+}
+
+message BridgeGap {
+  string bridge_uid = 1;
+  StreamRef source = 2;
+  uint64 requested_after_seq = 3;
+  uint64 first_available_seq = 4;
+}

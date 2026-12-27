@@ -1,0 +1,43 @@
+syntax = "proto3";
+package spaces.v1;
+
+import "google/protobuf/timestamp.proto";
+import "spaces/v1/conversation_types.proto";
+
+// Optional profile.harness.permissions/1; spec 07 section 3.4.
+service HarnessPermissionService {
+  rpc ListExecutionGrants(ListExecutionGrantsRequest) returns (ListExecutionGrantsResponse);
+  rpc GetExecutionGrant(GetExecutionGrantRequest) returns (GetExecutionGrantResponse);
+  rpc CreateExecutionGrant(CreateExecutionGrantRequest) returns (CreateExecutionGrantResponse);
+  rpc RevokeExecutionGrant(RevokeExecutionGrantRequest) returns (RevokeExecutionGrantResponse);
+}
+message ListExecutionGrantsRequest {
+  string cursor = 1;
+  uint32 limit = 2;
+}
+message ListExecutionGrantsResponse {
+  repeated Grant grants = 1;
+  string next_cursor = 2;
+  uint64 as_of_seq = 3;
+}
+message GetExecutionGrantRequest {
+  string grant_uid = 1;
+}
+message GetExecutionGrantResponse {
+  Grant grant = 1;
+}
+message CreateExecutionGrantRequest {
+  string idempotency_key = 1;
+  string reason = 2; // free-form: human-readable permission provenance
+  google.protobuf.Timestamp expires_at = 3;
+}
+message CreateExecutionGrantResponse {
+  Grant grant = 1;
+}
+message RevokeExecutionGrantRequest {
+  string grant_uid = 1;
+  string idempotency_key = 2;
+}
+message RevokeExecutionGrantResponse {
+  Grant grant = 1;
+}

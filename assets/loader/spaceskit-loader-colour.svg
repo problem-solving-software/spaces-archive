@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="Loading"><style>
+.p{transform-box:view-box;transform-origin:512px 512px;animation:1.8s cubic-bezier(.68,-.55,.27,1.55) infinite}
+.whole{animation:whole 1.8s linear infinite}
+@keyframes whole{0%,17.9%{opacity:1}18%,89.9%{opacity:0}90%,100%{opacity:1}}
+@keyframes top{
+  0%,18%{transform:rotate(0deg) scale(1) translate(0px,0px)}
+  50%,58%{transform:rotate(45deg) scale(0.24) translate(0.0px, 61.1px)}
+  90%,100%{transform:rotate(90deg) scale(1) translate(0px,0px)}
+}
+.top{animation-name:top}
+@keyframes right{
+  0%,18%{transform:rotate(0deg) scale(1) translate(0px,0px)}
+  50%,58%{transform:rotate(45deg) scale(0.24) translate(-61.1px, 0.0px)}
+  90%,100%{transform:rotate(90deg) scale(1) translate(0px,0px)}
+}
+.right{animation-name:right}
+@keyframes bottom{
+  0%,18%{transform:rotate(0deg) scale(1) translate(0px,0px)}
+  50%,58%{transform:rotate(45deg) scale(0.24) translate(0.0px, -61.1px)}
+  90%,100%{transform:rotate(90deg) scale(1) translate(0px,0px)}
+}
+.bottom{animation-name:bottom}
+@keyframes left{
+  0%,18%{transform:rotate(0deg) scale(1) translate(0px,0px)}
+  50%,58%{transform:rotate(45deg) scale(0.24) translate(61.1px, 0.0px)}
+  90%,100%{transform:rotate(90deg) scale(1) translate(0px,0px)}
+}
+.left{animation-name:left}
+@media (prefers-reduced-motion:reduce){
+.p{animation:none;transform:none}
+.whole{animation:none;opacity:1}
+.mark{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+}
+</style><rect width="1024" height="1024" rx="229" fill="#7C808C"/><g class="mark" fill="#FFFFFF"><path class="p top" d="M512 450.9 429.6 368.4 399 399 304.825 304.825C357.85 251.8 431.1 219 512 219C592.9 219 666.15 251.8 719.175 304.825L625 399L594.4 368.4Z"/><path class="p right" d="M625 399 719.175 304.825C772.2 357.85 805 431.1 805 512C805 592.9 772.2 666.15 719.175 719.175L625 625L655.6 594.4L573.1 512L655.6 429.6L625 399Z"/><path class="p bottom" d="M719.175 719.175C666.15 772.2 592.9 805 512 805C431.1 805 357.85 772.2 304.825 719.175L399 625L429.6 655.6L512 573.1L594.4 655.6L625 625L719.175 719.175Z"/><path class="p left" d="M219 512C219 431.1 251.8 357.85 304.825 304.825L399 399L368.4 429.6L450.9 512L368.4 594.4L399 625L304.825 719.175C251.8 666.15 219 592.9 219 512Z"/><path class="whole" d="M219 512C219 350.2 350.2 219 512 219C673.8 219 805 350.2 805 512C805 673.8 673.8 805 512 805C350.2 805 219 673.8 219 512ZM512 450.9L429.6 368.4L368.4 429.6L450.9 512L368.4 594.4L429.6 655.6L512 573.1L594.4 655.6L655.6 594.4L573.1 512L655.6 429.6L594.4 368.4Z"/></g></svg>

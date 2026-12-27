@@ -1,0 +1,1443 @@
+{
+  "binding:ClientRequest": {
+    "initialize": "InitializeParams",
+    "thread/read": "ThreadReadParams",
+    "thread/resume": "ThreadResumeParams",
+    "thread/start": "ThreadStartParams",
+    "turn/interrupt": "TurnInterruptParams",
+    "turn/start": "TurnStartParams"
+  },
+  "binding:ServerNotification": {
+    "item/completed": "ItemCompletedNotification",
+    "thread/tokenUsage/updated": "ThreadTokenUsageUpdatedNotification",
+    "turn/completed": "TurnCompletedNotification"
+  },
+  "closure:clientRequest.AbsolutePathBuf required": {
+    "required": ""
+  },
+  "closure:clientRequest.ApprovalsReviewer enum": {
+    "enum": "user|auto_review|guardian_subagent"
+  },
+  "closure:clientRequest.ApprovalsReviewer required": {
+    "required": ""
+  },
+  "closure:clientRequest.AskForApproval required": {
+    "required": ""
+  },
+  "closure:clientRequest.AskForApproval variants": {
+    "variants": "#0|GranularAskForApproval"
+  },
+  "closure:clientRequest.AskForApproval##0 required": {
+    "required": ""
+  },
+  "closure:clientRequest.AskForApproval#GranularAskForApproval": {
+    "granular": "required object"
+  },
+  "closure:clientRequest.AskForApproval#GranularAskForApproval required": {
+    "required": "granular"
+  },
+  "closure:clientRequest.AskForApproval#GranularAskForApproval strictness": {
+    "additionalProperties": "false"
+  },
+  "closure:clientRequest.ByteRange": {
+    "end": "required integer",
+    "start": "required integer"
+  },
+  "closure:clientRequest.ByteRange required": {
+    "required": "end|start"
+  },
+  "closure:clientRequest.ClientInfo": {
+    "name": "required string",
+    "title": "optional string|null",
+    "version": "required string"
+  },
+  "closure:clientRequest.ClientInfo required": {
+    "required": "name|version"
+  },
+  "closure:clientRequest.ImageDetail enum": {
+    "enum": "auto|low|high|original"
+  },
+  "closure:clientRequest.ImageDetail required": {
+    "required": ""
+  },
+  "closure:clientRequest.InitializeCapabilities": {
+    "experimentalApi": "optional boolean",
+    "extensions": "optional object|null",
+    "mcpServerOpenaiFormElicitation": "optional boolean",
+    "optOutNotificationMethods": "optional array<string>|null",
+    "requestAttestation": "optional boolean"
+  },
+  "closure:clientRequest.InitializeCapabilities required": {
+    "required": ""
+  },
+  "closure:clientRequest.InitializeCapabilities strictness": {
+    "defaults": "experimentalApi=false|requestAttestation=false"
+  },
+  "closure:clientRequest.InitializeParams": {
+    "capabilities": "optional InitializeCapabilities|null",
+    "clientInfo": "required ClientInfo"
+  },
+  "closure:clientRequest.InitializeParams required": {
+    "required": "clientInfo"
+  },
+  "closure:clientRequest.NetworkAccess enum": {
+    "enum": "restricted|enabled"
+  },
+  "closure:clientRequest.NetworkAccess required": {
+    "required": ""
+  },
+  "closure:clientRequest.Personality enum": {
+    "enum": "none|friendly|pragmatic"
+  },
+  "closure:clientRequest.Personality required": {
+    "required": ""
+  },
+  "closure:clientRequest.ReasoningEffort required": {
+    "required": ""
+  },
+  "closure:clientRequest.ReasoningSummary required": {
+    "required": ""
+  },
+  "closure:clientRequest.ReasoningSummary variants": {
+    "variants": "#0|#1"
+  },
+  "closure:clientRequest.ReasoningSummary##0 required": {
+    "required": ""
+  },
+  "closure:clientRequest.ReasoningSummary##1 required": {
+    "required": ""
+  },
+  "closure:clientRequest.SandboxMode enum": {
+    "enum": "read-only|workspace-write|danger-full-access"
+  },
+  "closure:clientRequest.SandboxMode required": {
+    "required": ""
+  },
+  "closure:clientRequest.SandboxPolicy required": {
+    "required": ""
+  },
+  "closure:clientRequest.SandboxPolicy variants": {
+    "variants": "dangerFullAccess|externalSandbox|readOnly|workspaceWrite"
+  },
+  "closure:clientRequest.SandboxPolicy#dangerFullAccess": {
+    "type": "required string"
+  },
+  "closure:clientRequest.SandboxPolicy#dangerFullAccess required": {
+    "required": "type"
+  },
+  "closure:clientRequest.SandboxPolicy#externalSandbox": {
+    "networkAccess": "optional NetworkAccess",
+    "type": "required string"
+  },
+  "closure:clientRequest.SandboxPolicy#externalSandbox required": {
+    "required": "type"
+  },
+  "closure:clientRequest.SandboxPolicy#externalSandbox strictness": {
+    "defaults": "networkAccess=\"restricted\""
+  },
+  "closure:clientRequest.SandboxPolicy#readOnly": {
+    "networkAccess": "optional boolean",
+    "type": "required string"
+  },
+  "closure:clientRequest.SandboxPolicy#readOnly required": {
+    "required": "type"
+  },
+  "closure:clientRequest.SandboxPolicy#readOnly strictness": {
+    "defaults": "networkAccess=false"
+  },
+  "closure:clientRequest.SandboxPolicy#workspaceWrite": {
+    "excludeSlashTmp": "optional boolean",
+    "excludeTmpdirEnvVar": "optional boolean",
+    "networkAccess": "optional boolean",
+    "type": "required string",
+    "writableRoots": "optional array<AbsolutePathBuf>"
+  },
+  "closure:clientRequest.SandboxPolicy#workspaceWrite required": {
+    "required": "type"
+  },
+  "closure:clientRequest.SandboxPolicy#workspaceWrite strictness": {
+    "defaults": "excludeSlashTmp=false|excludeTmpdirEnvVar=false|networkAccess=false|writableRoots=[]"
+  },
+  "closure:clientRequest.TextElement": {
+    "byteRange": "required ByteRange",
+    "placeholder": "optional string|null"
+  },
+  "closure:clientRequest.TextElement required": {
+    "required": "byteRange"
+  },
+  "closure:clientRequest.ThreadReadParams": {
+    "includeTurns": "optional boolean",
+    "threadId": "required string"
+  },
+  "closure:clientRequest.ThreadReadParams required": {
+    "required": "threadId"
+  },
+  "closure:clientRequest.ThreadResumeParams": {
+    "approvalPolicy": "optional AskForApproval|null",
+    "approvalsReviewer": "optional ApprovalsReviewer|null",
+    "baseInstructions": "optional string|null",
+    "config": "optional object|null",
+    "cwd": "optional string|null",
+    "developerInstructions": "optional string|null",
+    "model": "optional string|null",
+    "modelProvider": "optional string|null",
+    "personality": "optional Personality|null",
+    "sandbox": "optional SandboxMode|null",
+    "serviceTier": "optional string|null",
+    "threadId": "required string"
+  },
+  "closure:clientRequest.ThreadResumeParams required": {
+    "required": "threadId"
+  },
+  "closure:clientRequest.ThreadSource required": {
+    "required": ""
+  },
+  "closure:clientRequest.ThreadStartParams": {
+    "approvalPolicy": "optional AskForApproval|null",
+    "approvalsReviewer": "optional ApprovalsReviewer|null",
+    "baseInstructions": "optional string|null",
+    "config": "optional object|null",
+    "cwd": "optional string|null",
+    "developerInstructions": "optional string|null",
+    "ephemeral": "optional boolean|null",
+    "model": "optional string|null",
+    "modelProvider": "optional string|null",
+    "personality": "optional Personality|null",
+    "sandbox": "optional SandboxMode|null",
+    "serviceName": "optional string|null",
+    "serviceTier": "optional string|null",
+    "sessionStartSource": "optional ThreadStartSource|null",
+    "threadSource": "optional ThreadSource|null"
+  },
+  "closure:clientRequest.ThreadStartParams required": {
+    "required": ""
+  },
+  "closure:clientRequest.ThreadStartSource enum": {
+    "enum": "startup|clear"
+  },
+  "closure:clientRequest.ThreadStartSource required": {
+    "required": ""
+  },
+  "closure:clientRequest.TurnInterruptParams": {
+    "threadId": "required string",
+    "turnId": "required string"
+  },
+  "closure:clientRequest.TurnInterruptParams required": {
+    "required": "threadId|turnId"
+  },
+  "closure:clientRequest.TurnStartParams": {
+    "approvalPolicy": "optional AskForApproval|null",
+    "approvalsReviewer": "optional ApprovalsReviewer|null",
+    "clientUserMessageId": "optional string|null",
+    "cwd": "optional string|null",
+    "effort": "optional ReasoningEffort|null",
+    "input": "required array<UserInput>",
+    "model": "optional string|null",
+    "outputSchema": "optional any",
+    "personality": "optional Personality|null",
+    "sandboxPolicy": "optional SandboxPolicy|null",
+    "serviceTier": "optional string|null",
+    "summary": "optional ReasoningSummary|null",
+    "threadId": "required string"
+  },
+  "closure:clientRequest.TurnStartParams required": {
+    "required": "input|threadId"
+  },
+  "closure:clientRequest.UserInput required": {
+    "required": ""
+  },
+  "closure:clientRequest.UserInput variants": {
+    "variants": "audio|image|localAudio|localImage|mention|skill|text"
+  },
+  "closure:clientRequest.UserInput#audio": {
+    "type": "required string",
+    "url": "required string"
+  },
+  "closure:clientRequest.UserInput#audio required": {
+    "required": "type|url"
+  },
+  "closure:clientRequest.UserInput#image": {
+    "detail": "optional ImageDetail|null",
+    "type": "required string",
+    "url": "required string"
+  },
+  "closure:clientRequest.UserInput#image required": {
+    "required": "type|url"
+  },
+  "closure:clientRequest.UserInput#image strictness": {
+    "defaults": "detail=null"
+  },
+  "closure:clientRequest.UserInput#localAudio": {
+    "path": "required string",
+    "type": "required string"
+  },
+  "closure:clientRequest.UserInput#localAudio required": {
+    "required": "path|type"
+  },
+  "closure:clientRequest.UserInput#localImage": {
+    "detail": "optional ImageDetail|null",
+    "path": "required string",
+    "type": "required string"
+  },
+  "closure:clientRequest.UserInput#localImage required": {
+    "required": "path|type"
+  },
+  "closure:clientRequest.UserInput#localImage strictness": {
+    "defaults": "detail=null"
+  },
+  "closure:clientRequest.UserInput#mention": {
+    "name": "required string",
+    "path": "required string",
+    "type": "required string"
+  },
+  "closure:clientRequest.UserInput#mention required": {
+    "required": "name|path|type"
+  },
+  "closure:clientRequest.UserInput#skill": {
+    "name": "required string",
+    "path": "required string",
+    "type": "required string"
+  },
+  "closure:clientRequest.UserInput#skill required": {
+    "required": "name|path|type"
+  },
+  "closure:clientRequest.UserInput#text": {
+    "text": "required string",
+    "text_elements": "optional array<TextElement>",
+    "type": "required string"
+  },
+  "closure:clientRequest.UserInput#text required": {
+    "required": "text|type"
+  },
+  "closure:clientRequest.UserInput#text strictness": {
+    "defaults": "text_elements=[]"
+  },
+  "closure:membership": {
+    "definitions": "clientRequest.AbsolutePathBuf|clientRequest.ApprovalsReviewer|clientRequest.AskForApproval|clientRequest.ByteRange|clientRequest.ClientInfo|clientRequest.ImageDetail|clientRequest.InitializeCapabilities|clientRequest.InitializeParams|clientRequest.NetworkAccess|clientRequest.Personality|clientRequest.ReasoningEffort|clientRequest.ReasoningSummary|clientRequest.SandboxMode|clientRequest.SandboxPolicy|clientRequest.TextElement|clientRequest.ThreadReadParams|clientRequest.ThreadResumeParams|clientRequest.ThreadSource|clientRequest.ThreadStartParams|clientRequest.ThreadStartSource|clientRequest.TurnInterruptParams|clientRequest.TurnStartParams|clientRequest.UserInput|v2.AbsolutePathBuf|v2.AgentPath|v2.ApprovalsReviewer|v2.AskForApproval|v2.ByteRange|v2.CodexErrorInfo|v2.CollabAgentState|v2.CollabAgentStatus|v2.CollabAgentTool|v2.CollabAgentToolCallStatus|v2.CommandAction|v2.CommandExecutionSource|v2.CommandExecutionStatus|v2.DynamicToolCallOutputContentItem|v2.DynamicToolCallStatus|v2.FileUpdateChange|v2.GitInfo|v2.HookPromptFragment|v2.ImageDetail|v2.ImageGenerationFailure|v2.ItemCompletedNotification|v2.LegacyAppPathString|v2.McpToolCallAppContext|v2.McpToolCallError|v2.McpToolCallResult|v2.McpToolCallStatus|v2.MemoryCitation|v2.MemoryCitationEntry|v2.MessagePhase|v2.NetworkAccess|v2.NonSteerableTurnKind|v2.PatchApplyStatus|v2.PatchChangeKind|v2.ReasoningEffort|v2.SandboxPolicy|v2.SessionSource|v2.SubAgentActivityKind|v2.SubAgentSource|v2.TextElement|v2.Thread|v2.ThreadActiveFlag|v2.ThreadId|v2.ThreadItem|v2.ThreadReadResponse|v2.ThreadResumeResponse|v2.ThreadSection|v2.ThreadSectionAppearance|v2.ThreadSource|v2.ThreadStartResponse|v2.ThreadStatus|v2.ThreadTokenUsage|v2.ThreadTokenUsageUpdatedNotification|v2.TokenUsageBreakdown|v2.Turn|v2.TurnCompletedNotification|v2.TurnError|v2.TurnInterruptResponse|v2.TurnItemsView|v2.TurnStartResponse|v2.TurnStatus|v2.UserInput|v2.WebSearchAction",
+    "unresolved": ""
+  },
+  "closure:v2.AbsolutePathBuf required": {
+    "required": ""
+  },
+  "closure:v2.AgentPath required": {
+    "required": ""
+  },
+  "closure:v2.ApprovalsReviewer enum": {
+    "enum": "user|auto_review|guardian_subagent"
+  },
+  "closure:v2.ApprovalsReviewer required": {
+    "required": ""
+  },
+  "closure:v2.AskForApproval required": {
+    "required": ""
+  },
+  "closure:v2.AskForApproval variants": {
+    "variants": "#0|GranularAskForApproval"
+  },
+  "closure:v2.AskForApproval##0 required": {
+    "required": ""
+  },
+  "closure:v2.AskForApproval#GranularAskForApproval": {
+    "granular": "required object"
+  },
+  "closure:v2.AskForApproval#GranularAskForApproval required": {
+    "required": "granular"
+  },
+  "closure:v2.AskForApproval#GranularAskForApproval strictness": {
+    "additionalProperties": "false"
+  },
+  "closure:v2.ByteRange": {
+    "end": "required integer",
+    "start": "required integer"
+  },
+  "closure:v2.ByteRange required": {
+    "required": "end|start"
+  },
+  "closure:v2.CodexErrorInfo required": {
+    "required": ""
+  },
+  "closure:v2.CodexErrorInfo variants": {
+    "variants": "#0|ActiveTurnNotSteerableCodexErrorInfo|HttpConnectionFailedCodexErrorInfo|ResponseStreamConnectionFailedCodexErrorInfo|ResponseStreamDisconnectedCodexErrorInfo|ResponseTooManyFailedAttemptsCodexErrorInfo"
+  },
+  "closure:v2.CodexErrorInfo##0 required": {
+    "required": ""
+  },
+  "closure:v2.CodexErrorInfo#ActiveTurnNotSteerableCodexErrorInfo": {
+    "activeTurnNotSteerable": "required object"
+  },
+  "closure:v2.CodexErrorInfo#ActiveTurnNotSteerableCodexErrorInfo required": {
+    "required": "activeTurnNotSteerable"
+  },
+  "closure:v2.CodexErrorInfo#ActiveTurnNotSteerableCodexErrorInfo strictness": {
+    "additionalProperties": "false"
+  },
+  "closure:v2.CodexErrorInfo#HttpConnectionFailedCodexErrorInfo": {
+    "httpConnectionFailed": "required object"
+  },
+  "closure:v2.CodexErrorInfo#HttpConnectionFailedCodexErrorInfo required": {
+    "required": "httpConnectionFailed"
+  },
+  "closure:v2.CodexErrorInfo#HttpConnectionFailedCodexErrorInfo strictness": {
+    "additionalProperties": "false"
+  },
+  "closure:v2.CodexErrorInfo#ResponseStreamConnectionFailedCodexErrorInfo": {
+    "responseStreamConnectionFailed": "required object"
+  },
+  "closure:v2.CodexErrorInfo#ResponseStreamConnectionFailedCodexErrorInfo required": {
+    "required": "responseStreamConnectionFailed"
+  },
+  "closure:v2.CodexErrorInfo#ResponseStreamConnectionFailedCodexErrorInfo strictness": {
+    "additionalProperties": "false"
+  },
+  "closure:v2.CodexErrorInfo#ResponseStreamDisconnectedCodexErrorInfo": {
+    "responseStreamDisconnected": "required object"
+  },
+  "closure:v2.CodexErrorInfo#ResponseStreamDisconnectedCodexErrorInfo required": {
+    "required": "responseStreamDisconnected"
+  },
+  "closure:v2.CodexErrorInfo#ResponseStreamDisconnectedCodexErrorInfo strictness": {
+    "additionalProperties": "false"
+  },
+  "closure:v2.CodexErrorInfo#ResponseTooManyFailedAttemptsCodexErrorInfo": {
+    "responseTooManyFailedAttempts": "required object"
+  },
+  "closure:v2.CodexErrorInfo#ResponseTooManyFailedAttemptsCodexErrorInfo required": {
+    "required": "responseTooManyFailedAttempts"
+  },
+  "closure:v2.CodexErrorInfo#ResponseTooManyFailedAttemptsCodexErrorInfo strictness": {
+    "additionalProperties": "false"
+  },
+  "closure:v2.CollabAgentState": {
+    "message": "optional string|null",
+    "status": "required CollabAgentStatus"
+  },
+  "closure:v2.CollabAgentState required": {
+    "required": "status"
+  },
+  "closure:v2.CollabAgentStatus enum": {
+    "enum": "pendingInit|running|interrupted|completed|errored|shutdown|notFound"
+  },
+  "closure:v2.CollabAgentStatus required": {
+    "required": ""
+  },
+  "closure:v2.CollabAgentTool enum": {
+    "enum": "spawnAgent|sendInput|resumeAgent|wait|closeAgent"
+  },
+  "closure:v2.CollabAgentTool required": {
+    "required": ""
+  },
+  "closure:v2.CollabAgentToolCallStatus enum": {
+    "enum": "inProgress|completed|failed"
+  },
+  "closure:v2.CollabAgentToolCallStatus required": {
+    "required": ""
+  },
+  "closure:v2.CommandAction required": {
+    "required": ""
+  },
+  "closure:v2.CommandAction variants": {
+    "variants": "listFiles|read|search|unknown"
+  },
+  "closure:v2.CommandAction#listFiles": {
+    "command": "required string",
+    "path": "optional string|null",
+    "type": "required string"
+  },
+  "closure:v2.CommandAction#listFiles required": {
+    "required": "command|type"
+  },
+  "closure:v2.CommandAction#read": {
+    "command": "required string",
+    "name": "required string",
+    "path": "required LegacyAppPathString",
+    "type": "required string"
+  },
+  "closure:v2.CommandAction#read required": {
+    "required": "command|name|path|type"
+  },
+  "closure:v2.CommandAction#search": {
+    "command": "required string",
+    "path": "optional string|null",
+    "query": "optional string|null",
+    "type": "required string"
+  },
+  "closure:v2.CommandAction#search required": {
+    "required": "command|type"
+  },
+  "closure:v2.CommandAction#unknown": {
+    "command": "required string",
+    "type": "required string"
+  },
+  "closure:v2.CommandAction#unknown required": {
+    "required": "command|type"
+  },
+  "closure:v2.CommandExecutionSource enum": {
+    "enum": "agent|userShell|unifiedExecStartup|unifiedExecInteraction"
+  },
+  "closure:v2.CommandExecutionSource required": {
+    "required": ""
+  },
+  "closure:v2.CommandExecutionStatus enum": {
+    "enum": "inProgress|completed|failed|declined"
+  },
+  "closure:v2.CommandExecutionStatus required": {
+    "required": ""
+  },
+  "closure:v2.DynamicToolCallOutputContentItem required": {
+    "required": ""
+  },
+  "closure:v2.DynamicToolCallOutputContentItem variants": {
+    "variants": "inputAudio|inputImage|inputText"
+  },
+  "closure:v2.DynamicToolCallOutputContentItem#inputAudio": {
+    "audioUrl": "required string",
+    "type": "required string"
+  },
+  "closure:v2.DynamicToolCallOutputContentItem#inputAudio required": {
+    "required": "audioUrl|type"
+  },
+  "closure:v2.DynamicToolCallOutputContentItem#inputImage": {
+    "imageUrl": "required string",
+    "type": "required string"
+  },
+  "closure:v2.DynamicToolCallOutputContentItem#inputImage required": {
+    "required": "imageUrl|type"
+  },
+  "closure:v2.DynamicToolCallOutputContentItem#inputText": {
+    "text": "required string",
+    "type": "required string"
+  },
+  "closure:v2.DynamicToolCallOutputContentItem#inputText required": {
+    "required": "text|type"
+  },
+  "closure:v2.DynamicToolCallStatus enum": {
+    "enum": "inProgress|completed|failed"
+  },
+  "closure:v2.DynamicToolCallStatus required": {
+    "required": ""
+  },
+  "closure:v2.FileUpdateChange": {
+    "diff": "required string",
+    "kind": "required PatchChangeKind",
+    "path": "required string"
+  },
+  "closure:v2.FileUpdateChange required": {
+    "required": "diff|kind|path"
+  },
+  "closure:v2.GitInfo": {
+    "branch": "optional string|null",
+    "originUrl": "optional string|null",
+    "sha": "optional string|null"
+  },
+  "closure:v2.GitInfo required": {
+    "required": ""
+  },
+  "closure:v2.HookPromptFragment": {
+    "hookRunId": "required string",
+    "text": "required string"
+  },
+  "closure:v2.HookPromptFragment required": {
+    "required": "hookRunId|text"
+  },
+  "closure:v2.ImageDetail enum": {
+    "enum": "auto|low|high|original"
+  },
+  "closure:v2.ImageDetail required": {
+    "required": ""
+  },
+  "closure:v2.ImageGenerationFailure required": {
+    "required": ""
+  },
+  "closure:v2.ImageGenerationFailure variants": {
+    "variants": "usageLimitExceeded"
+  },
+  "closure:v2.ImageGenerationFailure#usageLimitExceeded": {
+    "limitId": "required string",
+    "resetsAt": "optional integer|null",
+    "type": "required string"
+  },
+  "closure:v2.ImageGenerationFailure#usageLimitExceeded required": {
+    "required": "limitId|type"
+  },
+  "closure:v2.ItemCompletedNotification": {
+    "completedAtMs": "required integer",
+    "item": "required ThreadItem",
+    "threadId": "required string",
+    "turnId": "required string"
+  },
+  "closure:v2.ItemCompletedNotification required": {
+    "required": "completedAtMs|item|threadId|turnId"
+  },
+  "closure:v2.LegacyAppPathString required": {
+    "required": ""
+  },
+  "closure:v2.McpToolCallAppContext": {
+    "actionName": "optional string|null",
+    "appName": "optional string|null",
+    "connectorId": "required string",
+    "linkId": "optional string|null",
+    "resourceUri": "optional string|null"
+  },
+  "closure:v2.McpToolCallAppContext required": {
+    "required": "connectorId"
+  },
+  "closure:v2.McpToolCallError": {
+    "message": "required string"
+  },
+  "closure:v2.McpToolCallError required": {
+    "required": "message"
+  },
+  "closure:v2.McpToolCallResult": {
+    "_meta": "optional any",
+    "content": "required array",
+    "structuredContent": "optional any"
+  },
+  "closure:v2.McpToolCallResult required": {
+    "required": "content"
+  },
+  "closure:v2.McpToolCallStatus enum": {
+    "enum": "inProgress|completed|failed"
+  },
+  "closure:v2.McpToolCallStatus required": {
+    "required": ""
+  },
+  "closure:v2.MemoryCitation": {
+    "entries": "required array<MemoryCitationEntry>",
+    "threadIds": "required array<string>"
+  },
+  "closure:v2.MemoryCitation required": {
+    "required": "entries|threadIds"
+  },
+  "closure:v2.MemoryCitationEntry": {
+    "lineEnd": "required integer",
+    "lineStart": "required integer",
+    "note": "required string",
+    "path": "required string"
+  },
+  "closure:v2.MemoryCitationEntry required": {
+    "required": "lineEnd|lineStart|note|path"
+  },
+  "closure:v2.MessagePhase required": {
+    "required": ""
+  },
+  "closure:v2.MessagePhase variants": {
+    "variants": "#0|#1"
+  },
+  "closure:v2.MessagePhase##0 required": {
+    "required": ""
+  },
+  "closure:v2.MessagePhase##1 required": {
+    "required": ""
+  },
+  "closure:v2.NetworkAccess enum": {
+    "enum": "restricted|enabled"
+  },
+  "closure:v2.NetworkAccess required": {
+    "required": ""
+  },
+  "closure:v2.NonSteerableTurnKind enum": {
+    "enum": "review|compact"
+  },
+  "closure:v2.NonSteerableTurnKind required": {
+    "required": ""
+  },
+  "closure:v2.PatchApplyStatus enum": {
+    "enum": "inProgress|completed|failed|declined"
+  },
+  "closure:v2.PatchApplyStatus required": {
+    "required": ""
+  },
+  "closure:v2.PatchChangeKind required": {
+    "required": ""
+  },
+  "closure:v2.PatchChangeKind variants": {
+    "variants": "add|delete|update"
+  },
+  "closure:v2.PatchChangeKind#add": {
+    "type": "required string"
+  },
+  "closure:v2.PatchChangeKind#add required": {
+    "required": "type"
+  },
+  "closure:v2.PatchChangeKind#delete": {
+    "type": "required string"
+  },
+  "closure:v2.PatchChangeKind#delete required": {
+    "required": "type"
+  },
+  "closure:v2.PatchChangeKind#update": {
+    "move_path": "optional string|null",
+    "type": "required string"
+  },
+  "closure:v2.PatchChangeKind#update required": {
+    "required": "type"
+  },
+  "closure:v2.ReasoningEffort required": {
+    "required": ""
+  },
+  "closure:v2.SandboxPolicy required": {
+    "required": ""
+  },
+  "closure:v2.SandboxPolicy variants": {
+    "variants": "dangerFullAccess|externalSandbox|readOnly|workspaceWrite"
+  },
+  "closure:v2.SandboxPolicy#dangerFullAccess": {
+    "type": "required string"
+  },
+  "closure:v2.SandboxPolicy#dangerFullAccess required": {
+    "required": "type"
+  },
+  "closure:v2.SandboxPolicy#externalSandbox": {
+    "networkAccess": "optional NetworkAccess",
+    "type": "required string"
+  },
+  "closure:v2.SandboxPolicy#externalSandbox required": {
+    "required": "type"
+  },
+  "closure:v2.SandboxPolicy#externalSandbox strictness": {
+    "defaults": "networkAccess=\"restricted\""
+  },
+  "closure:v2.SandboxPolicy#readOnly": {
+    "networkAccess": "optional boolean",
+    "type": "required string"
+  },
+  "closure:v2.SandboxPolicy#readOnly required": {
+    "required": "type"
+  },
+  "closure:v2.SandboxPolicy#readOnly strictness": {
+    "defaults": "networkAccess=false"
+  },
+  "closure:v2.SandboxPolicy#workspaceWrite": {
+    "excludeSlashTmp": "optional boolean",
+    "excludeTmpdirEnvVar": "optional boolean",
+    "networkAccess": "optional boolean",
+    "type": "required string",
+    "writableRoots": "optional array<AbsolutePathBuf>"
+  },
+  "closure:v2.SandboxPolicy#workspaceWrite required": {
+    "required": "type"
+  },
+  "closure:v2.SandboxPolicy#workspaceWrite strictness": {
+    "defaults": "excludeSlashTmp=false|excludeTmpdirEnvVar=false|networkAccess=false|writableRoots=[]"
+  },
+  "closure:v2.SessionSource required": {
+    "required": ""
+  },
+  "closure:v2.SessionSource variants": {
+    "variants": "#0|CustomSessionSource|SubAgentSessionSource"
+  },
+  "closure:v2.SessionSource##0 required": {
+    "required": ""
+  },
+  "closure:v2.SessionSource#CustomSessionSource": {
+    "custom": "required string"
+  },
+  "closure:v2.SessionSource#CustomSessionSource required": {
+    "required": "custom"
+  },
+  "closure:v2.SessionSource#CustomSessionSource strictness": {
+    "additionalProperties": "false"
+  },
+  "closure:v2.SessionSource#SubAgentSessionSource": {
+    "subAgent": "required SubAgentSource"
+  },
+  "closure:v2.SessionSource#SubAgentSessionSource required": {
+    "required": "subAgent"
+  },
+  "closure:v2.SessionSource#SubAgentSessionSource strictness": {
+    "additionalProperties": "false"
+  },
+  "closure:v2.SubAgentActivityKind enum": {
+    "enum": "started|interacted|interrupted"
+  },
+  "closure:v2.SubAgentActivityKind required": {
+    "required": ""
+  },
+  "closure:v2.SubAgentSource required": {
+    "required": ""
+  },
+  "closure:v2.SubAgentSource variants": {
+    "variants": "#0|OtherSubAgentSource|ThreadSpawnSubAgentSource"
+  },
+  "closure:v2.SubAgentSource##0 required": {
+    "required": ""
+  },
+  "closure:v2.SubAgentSource#OtherSubAgentSource": {
+    "other": "required string"
+  },
+  "closure:v2.SubAgentSource#OtherSubAgentSource required": {
+    "required": "other"
+  },
+  "closure:v2.SubAgentSource#OtherSubAgentSource strictness": {
+    "additionalProperties": "false"
+  },
+  "closure:v2.SubAgentSource#ThreadSpawnSubAgentSource": {
+    "thread_spawn": "required object"
+  },
+  "closure:v2.SubAgentSource#ThreadSpawnSubAgentSource required": {
+    "required": "thread_spawn"
+  },
+  "closure:v2.SubAgentSource#ThreadSpawnSubAgentSource strictness": {
+    "additionalProperties": "false"
+  },
+  "closure:v2.TextElement": {
+    "byteRange": "required ByteRange",
+    "placeholder": "optional string|null"
+  },
+  "closure:v2.TextElement required": {
+    "required": "byteRange"
+  },
+  "closure:v2.Thread": {
+    "agentNickname": "optional string|null",
+    "agentRole": "optional string|null",
+    "cliVersion": "required string",
+    "createdAt": "required integer",
+    "cwd": "required AbsolutePathBuf",
+    "ephemeral": "required boolean",
+    "forkedFromId": "optional string|null",
+    "gitInfo": "optional GitInfo|null",
+    "id": "required string",
+    "modelProvider": "required string",
+    "name": "optional string|null",
+    "parentThreadId": "optional string|null",
+    "path": "optional string|null",
+    "preview": "required string",
+    "recencyAt": "optional integer|null",
+    "section": "optional ThreadSection|null",
+    "sectionEnteredAt": "optional integer|null",
+    "sessionId": "required string",
+    "source": "required SessionSource",
+    "status": "required ThreadStatus",
+    "threadSource": "optional ThreadSource|null",
+    "turns": "required array<Turn>",
+    "updatedAt": "required integer"
+  },
+  "closure:v2.Thread required": {
+    "required": "cliVersion|createdAt|cwd|ephemeral|id|modelProvider|preview|sessionId|source|status|turns|updatedAt"
+  },
+  "closure:v2.Thread strictness": {
+    "defaults": "section=null|sectionEnteredAt=null"
+  },
+  "closure:v2.ThreadActiveFlag enum": {
+    "enum": "waitingOnApproval|waitingOnUserInput"
+  },
+  "closure:v2.ThreadActiveFlag required": {
+    "required": ""
+  },
+  "closure:v2.ThreadId required": {
+    "required": ""
+  },
+  "closure:v2.ThreadItem required": {
+    "required": ""
+  },
+  "closure:v2.ThreadItem variants": {
+    "variants": "agentMessage|collabAgentToolCall|commandExecution|contextCompaction|dynamicToolCall|enteredReviewMode|exitedReviewMode|fileChange|hookPrompt|imageGeneration|imageView|mcpToolCall|plan|reasoning|sleep|subAgentActivity|userMessage|webSearch"
+  },
+  "closure:v2.ThreadItem#agentMessage": {
+    "id": "required string",
+    "memoryCitation": "optional MemoryCitation|null",
+    "phase": "optional MessagePhase|null",
+    "text": "required string",
+    "type": "required string"
+  },
+  "closure:v2.ThreadItem#agentMessage required": {
+    "required": "id|text|type"
+  },
+  "closure:v2.ThreadItem#agentMessage strictness": {
+    "defaults": "memoryCitation=null|phase=null"
+  },
+  "closure:v2.ThreadItem#collabAgentToolCall": {
+    "agentsStates": "required object",
+    "id": "required string",
+    "model": "optional string|null",
+    "prompt": "optional string|null",
+    "reasoningEffort": "optional ReasoningEffort|null",
+    "receiverThreadIds": "required array<string>",
+    "senderThreadId": "required string",
+    "status": "required CollabAgentToolCallStatus",
+    "tool": "required CollabAgentTool",
+    "type": "required string"
+  },
+  "closure:v2.ThreadItem#collabAgentToolCall required": {
+    "required": "agentsStates|id|receiverThreadIds|senderThreadId|status|tool|type"
+  },
+  "closure:v2.ThreadItem#commandExecution": {
+    "aggregatedOutput": "optional string|null",
+    "command": "required string",
+    "commandActions": "required array<CommandAction>",
+    "cwd": "required LegacyAppPathString",
+    "durationMs": "optional integer|null",
+    "exitCode": "optional integer|null",
+    "id": "required string",
+    "pluginId": "optional string|null",
+    "processId": "optional string|null",
+    "scriptPath": "optional string|null",
+    "source": "optional CommandExecutionSource",
+    "status": "required CommandExecutionStatus",
+    "type": "required string"
+  },
+  "closure:v2.ThreadItem#commandExecution required": {
+    "required": "command|commandActions|cwd|id|status|type"
+  },
+  "closure:v2.ThreadItem#commandExecution strictness": {
+    "defaults": "pluginId=null|scriptPath=null|source=\"agent\""
+  },
+  "closure:v2.ThreadItem#contextCompaction": {
+    "id": "required string",
+    "type": "required string"
+  },
+  "closure:v2.ThreadItem#contextCompaction required": {
+    "required": "id|type"
+  },
+  "closure:v2.ThreadItem#dynamicToolCall": {
+    "arguments": "required any",
+    "contentItems": "optional array<DynamicToolCallOutputContentItem>|null",
+    "durationMs": "optional integer|null",
+    "id": "required string",
+    "namespace": "optional string|null",
+    "status": "required DynamicToolCallStatus",
+    "success": "optional boolean|null",
+    "tool": "required string",
+    "type": "required string"
+  },
+  "closure:v2.ThreadItem#dynamicToolCall required": {
+    "required": "arguments|id|status|tool|type"
+  },
+  "closure:v2.ThreadItem#enteredReviewMode": {
+    "id": "required string",
+    "review": "required string",
+    "type": "required string"
+  },
+  "closure:v2.ThreadItem#enteredReviewMode required": {
+    "required": "id|review|type"
+  },
+  "closure:v2.ThreadItem#exitedReviewMode": {
+    "id": "required string",
+    "review": "required string",
+    "type": "required string"
+  },
+  "closure:v2.ThreadItem#exitedReviewMode required": {
+    "required": "id|review|type"
+  },
+  "closure:v2.ThreadItem#fileChange": {
+    "changes": "required array<FileUpdateChange>",
+    "id": "required string",
+    "status": "required PatchApplyStatus",
+    "type": "required string"
+  },
+  "closure:v2.ThreadItem#fileChange required": {
+    "required": "changes|id|status|type"
+  },
+  "closure:v2.ThreadItem#hookPrompt": {
+    "fragments": "required array<HookPromptFragment>",
+    "id": "required string",
+    "type": "required string"
+  },
+  "closure:v2.ThreadItem#hookPrompt required": {
+    "required": "fragments|id|type"
+  },
+  "closure:v2.ThreadItem#imageGeneration": {
+    "failure": "optional ImageGenerationFailure|null",
+    "id": "required string",
+    "result": "required string",
+    "revisedPrompt": "optional string|null",
+    "savedPath": "optional AbsolutePathBuf|null",
+    "status": "required string",
+    "transparentBackground": "optional boolean|null",
+    "type": "required string"
+  },
+  "closure:v2.ThreadItem#imageGeneration required": {
+    "required": "id|result|status|type"
+  },
+  "closure:v2.ThreadItem#imageGeneration strictness": {
+    "defaults": "failure=null|transparentBackground=null"
+  },
+  "closure:v2.ThreadItem#imageView": {
+    "id": "required string",
+    "path": "required LegacyAppPathString",
+    "type": "required string"
+  },
+  "closure:v2.ThreadItem#imageView required": {
+    "required": "id|path|type"
+  },
+  "closure:v2.ThreadItem#mcpToolCall": {
+    "appContext": "optional McpToolCallAppContext|null",
+    "arguments": "required any",
+    "durationMs": "optional integer|null",
+    "error": "optional McpToolCallError|null",
+    "id": "required string",
+    "mcpAppResourceUri": "optional string|null",
+    "pluginId": "optional string|null",
+    "readOnlyHint": "optional boolean|null",
+    "result": "optional McpToolCallResult|null",
+    "server": "required string",
+    "status": "required McpToolCallStatus",
+    "tool": "required string",
+    "type": "required string"
+  },
+  "closure:v2.ThreadItem#mcpToolCall required": {
+    "required": "arguments|id|server|status|tool|type"
+  },
+  "closure:v2.ThreadItem#plan": {
+    "id": "required string",
+    "text": "required string",
+    "type": "required string"
+  },
+  "closure:v2.ThreadItem#plan required": {
+    "required": "id|text|type"
+  },
+  "closure:v2.ThreadItem#reasoning": {
+    "content": "optional array<string>",
+    "id": "required string",
+    "summary": "optional array<string>",
+    "type": "required string"
+  },
+  "closure:v2.ThreadItem#reasoning required": {
+    "required": "id|type"
+  },
+  "closure:v2.ThreadItem#reasoning strictness": {
+    "defaults": "content=[]|summary=[]"
+  },
+  "closure:v2.ThreadItem#sleep": {
+    "durationMs": "required integer",
+    "id": "required string",
+    "type": "required string"
+  },
+  "closure:v2.ThreadItem#sleep required": {
+    "required": "durationMs|id|type"
+  },
+  "closure:v2.ThreadItem#subAgentActivity": {
+    "agentPath": "required string",
+    "agentThreadId": "required string",
+    "id": "required string",
+    "kind": "required SubAgentActivityKind",
+    "type": "required string"
+  },
+  "closure:v2.ThreadItem#subAgentActivity required": {
+    "required": "agentPath|agentThreadId|id|kind|type"
+  },
+  "closure:v2.ThreadItem#userMessage": {
+    "clientId": "optional string|null",
+    "content": "required array<UserInput>",
+    "id": "required string",
+    "type": "required string"
+  },
+  "closure:v2.ThreadItem#userMessage required": {
+    "required": "content|id|type"
+  },
+  "closure:v2.ThreadItem#webSearch": {
+    "action": "optional WebSearchAction|null",
+    "id": "required string",
+    "query": "required string",
+    "results": "optional array|null",
+    "type": "required string"
+  },
+  "closure:v2.ThreadItem#webSearch required": {
+    "required": "id|query|type"
+  },
+  "closure:v2.ThreadItem#webSearch strictness": {
+    "defaults": "results=null"
+  },
+  "closure:v2.ThreadReadResponse": {
+    "thread": "required Thread"
+  },
+  "closure:v2.ThreadReadResponse required": {
+    "required": "thread"
+  },
+  "closure:v2.ThreadResumeResponse": {
+    "approvalPolicy": "required AskForApproval",
+    "approvalsReviewer": "required ApprovalsReviewer",
+    "cwd": "required AbsolutePathBuf",
+    "instructionSources": "optional array<LegacyAppPathString>",
+    "model": "required string",
+    "modelProvider": "required string",
+    "reasoningEffort": "optional ReasoningEffort|null",
+    "sandbox": "required SandboxPolicy",
+    "serviceTier": "optional string|null",
+    "thread": "required Thread"
+  },
+  "closure:v2.ThreadResumeResponse required": {
+    "required": "approvalPolicy|approvalsReviewer|cwd|model|modelProvider|sandbox|thread"
+  },
+  "closure:v2.ThreadResumeResponse strictness": {
+    "defaults": "instructionSources=[]"
+  },
+  "closure:v2.ThreadSection": {
+    "appearance": "optional ThreadSectionAppearance|null",
+    "id": "required string",
+    "name": "required string"
+  },
+  "closure:v2.ThreadSection required": {
+    "required": "id|name"
+  },
+  "closure:v2.ThreadSection strictness": {
+    "defaults": "appearance=null"
+  },
+  "closure:v2.ThreadSectionAppearance": {
+    "color": "optional string|null",
+    "icon": "optional string|null"
+  },
+  "closure:v2.ThreadSectionAppearance required": {
+    "required": ""
+  },
+  "closure:v2.ThreadSource required": {
+    "required": ""
+  },
+  "closure:v2.ThreadStartResponse": {
+    "approvalPolicy": "required AskForApproval",
+    "approvalsReviewer": "required ApprovalsReviewer",
+    "cwd": "required AbsolutePathBuf",
+    "instructionSources": "optional array<LegacyAppPathString>",
+    "model": "required string",
+    "modelProvider": "required string",
+    "reasoningEffort": "optional ReasoningEffort|null",
+    "sandbox": "required SandboxPolicy",
+    "serviceTier": "optional string|null",
+    "thread": "required Thread"
+  },
+  "closure:v2.ThreadStartResponse required": {
+    "required": "approvalPolicy|approvalsReviewer|cwd|model|modelProvider|sandbox|thread"
+  },
+  "closure:v2.ThreadStartResponse strictness": {
+    "defaults": "instructionSources=[]"
+  },
+  "closure:v2.ThreadStatus required": {
+    "required": ""
+  },
+  "closure:v2.ThreadStatus variants": {
+    "variants": "active|idle|notLoaded|systemError"
+  },
+  "closure:v2.ThreadStatus#active": {
+    "activeFlags": "required array<ThreadActiveFlag>",
+    "type": "required string"
+  },
+  "closure:v2.ThreadStatus#active required": {
+    "required": "activeFlags|type"
+  },
+  "closure:v2.ThreadStatus#idle": {
+    "type": "required string"
+  },
+  "closure:v2.ThreadStatus#idle required": {
+    "required": "type"
+  },
+  "closure:v2.ThreadStatus#notLoaded": {
+    "type": "required string"
+  },
+  "closure:v2.ThreadStatus#notLoaded required": {
+    "required": "type"
+  },
+  "closure:v2.ThreadStatus#systemError": {
+    "type": "required string"
+  },
+  "closure:v2.ThreadStatus#systemError required": {
+    "required": "type"
+  },
+  "closure:v2.ThreadTokenUsage": {
+    "last": "required TokenUsageBreakdown",
+    "modelContextWindow": "optional integer|null",
+    "total": "required TokenUsageBreakdown"
+  },
+  "closure:v2.ThreadTokenUsage required": {
+    "required": "last|total"
+  },
+  "closure:v2.ThreadTokenUsageUpdatedNotification": {
+    "threadId": "required string",
+    "tokenUsage": "required ThreadTokenUsage",
+    "turnId": "required string"
+  },
+  "closure:v2.ThreadTokenUsageUpdatedNotification required": {
+    "required": "threadId|tokenUsage|turnId"
+  },
+  "closure:v2.TokenUsageBreakdown": {
+    "cacheWriteInputTokens": "optional integer",
+    "cachedInputTokens": "required integer",
+    "inputTokens": "required integer",
+    "outputTokens": "required integer",
+    "reasoningOutputTokens": "required integer",
+    "totalTokens": "required integer"
+  },
+  "closure:v2.TokenUsageBreakdown required": {
+    "required": "cachedInputTokens|inputTokens|outputTokens|reasoningOutputTokens|totalTokens"
+  },
+  "closure:v2.TokenUsageBreakdown strictness": {
+    "defaults": "cacheWriteInputTokens=0"
+  },
+  "closure:v2.Turn": {
+    "completedAt": "optional integer|null",
+    "durationMs": "optional integer|null",
+    "error": "optional TurnError|null",
+    "id": "required string",
+    "items": "required array<ThreadItem>",
+    "itemsView": "optional TurnItemsView",
+    "startedAt": "optional integer|null",
+    "status": "required TurnStatus"
+  },
+  "closure:v2.Turn required": {
+    "required": "id|items|status"
+  },
+  "closure:v2.Turn strictness": {
+    "defaults": "itemsView=\"full\""
+  },
+  "closure:v2.TurnCompletedNotification": {
+    "threadId": "required string",
+    "turn": "required Turn"
+  },
+  "closure:v2.TurnCompletedNotification required": {
+    "required": "threadId|turn"
+  },
+  "closure:v2.TurnError": {
+    "additionalDetails": "optional string|null",
+    "codexErrorInfo": "optional CodexErrorInfo|null",
+    "message": "required string"
+  },
+  "closure:v2.TurnError required": {
+    "required": "message"
+  },
+  "closure:v2.TurnError strictness": {
+    "defaults": "additionalDetails=null"
+  },
+  "closure:v2.TurnInterruptResponse required": {
+    "required": ""
+  },
+  "closure:v2.TurnItemsView required": {
+    "required": ""
+  },
+  "closure:v2.TurnItemsView variants": {
+    "variants": "#0|#1|#2"
+  },
+  "closure:v2.TurnItemsView##0 required": {
+    "required": ""
+  },
+  "closure:v2.TurnItemsView##1 required": {
+    "required": ""
+  },
+  "closure:v2.TurnItemsView##2 required": {
+    "required": ""
+  },
+  "closure:v2.TurnStartResponse": {
+    "turn": "required Turn"
+  },
+  "closure:v2.TurnStartResponse required": {
+    "required": "turn"
+  },
+  "closure:v2.TurnStatus enum": {
+    "enum": "completed|interrupted|failed|inProgress"
+  },
+  "closure:v2.TurnStatus required": {
+    "required": ""
+  },
+  "closure:v2.UserInput required": {
+    "required": ""
+  },
+  "closure:v2.UserInput variants": {
+    "variants": "audio|image|localAudio|localImage|mention|skill|text"
+  },
+  "closure:v2.UserInput#audio": {
+    "type": "required string",
+    "url": "required string"
+  },
+  "closure:v2.UserInput#audio required": {
+    "required": "type|url"
+  },
+  "closure:v2.UserInput#image": {
+    "detail": "optional ImageDetail|null",
+    "type": "required string",
+    "url": "required string"
+  },
+  "closure:v2.UserInput#image required": {
+    "required": "type|url"
+  },
+  "closure:v2.UserInput#image strictness": {
+    "defaults": "detail=null"
+  },
+  "closure:v2.UserInput#localAudio": {
+    "path": "required string",
+    "type": "required string"
+  },
+  "closure:v2.UserInput#localAudio required": {
+    "required": "path|type"
+  },
+  "closure:v2.UserInput#localImage": {
+    "detail": "optional ImageDetail|null",
+    "path": "required string",
+    "type": "required string"
+  },
+  "closure:v2.UserInput#localImage required": {
+    "required": "path|type"
+  },
+  "closure:v2.UserInput#localImage strictness": {
+    "defaults": "detail=null"
+  },
+  "closure:v2.UserInput#mention": {
+    "name": "required string",
+    "path": "required string",
+    "type": "required string"
+  },
+  "closure:v2.UserInput#mention required": {
+    "required": "name|path|type"
+  },
+  "closure:v2.UserInput#skill": {
+    "name": "required string",
+    "path": "required string",
+    "type": "required string"
+  },
+  "closure:v2.UserInput#skill required": {
+    "required": "name|path|type"
+  },
+  "closure:v2.UserInput#text": {
+    "text": "required string",
+    "text_elements": "optional array<TextElement>",
+    "type": "required string"
+  },
+  "closure:v2.UserInput#text required": {
+    "required": "text|type"
+  },
+  "closure:v2.UserInput#text strictness": {
+    "defaults": "text_elements=[]"
+  },
+  "closure:v2.WebSearchAction required": {
+    "required": ""
+  },
+  "closure:v2.WebSearchAction variants": {
+    "variants": "findInPage|openPage|other|search"
+  },
+  "closure:v2.WebSearchAction#findInPage": {
+    "pattern": "optional string|null",
+    "type": "required string",
+    "url": "optional string|null"
+  },
+  "closure:v2.WebSearchAction#findInPage required": {
+    "required": "type"
+  },
+  "closure:v2.WebSearchAction#openPage": {
+    "type": "required string",
+    "url": "optional string|null"
+  },
+  "closure:v2.WebSearchAction#openPage required": {
+    "required": "type"
+  },
+  "closure:v2.WebSearchAction#other": {
+    "type": "required string"
+  },
+  "closure:v2.WebSearchAction#other required": {
+    "required": "type"
+  },
+  "closure:v2.WebSearchAction#search": {
+    "queries": "optional array<string>|null",
+    "query": "optional string|null",
+    "type": "required string"
+  },
+  "closure:v2.WebSearchAction#search required": {
+    "required": "type"
+  },
+  "notification:item/completed": {
+    "item": "required ThreadItem",
+    "threadId": "required string",
+    "turnId": "required string"
+  },
+  "notification:turn/completed": {
+    "threadId": "required string",
+    "turn": "required Turn"
+  },
+  "request:initialize params": {
+    "capabilities": "optional InitializeCapabilities|null",
+    "clientInfo": "required ClientInfo"
+  },
+  "request:initialize params required": {
+    "required": "clientInfo"
+  },
+  "request:thread/read params": {
+    "includeTurns": "optional boolean",
+    "threadId": "required string"
+  },
+  "request:thread/resume params": {
+    "approvalPolicy": "optional AskForApproval|null",
+    "cwd": "optional string|null",
+    "model": "optional string|null",
+    "modelProvider": "optional string|null",
+    "sandbox": "optional SandboxMode|null",
+    "threadId": "required string"
+  },
+  "request:thread/start params": {
+    "approvalPolicy": "optional AskForApproval|null",
+    "cwd": "optional string|null",
+    "ephemeral": "optional boolean|null",
+    "model": "optional string|null",
+    "modelProvider": "optional string|null",
+    "sandbox": "optional SandboxMode|null"
+  },
+  "request:turn/interrupt params": {
+    "threadId": "required string",
+    "turnId": "required string"
+  },
+  "request:turn/start params": {
+    "approvalPolicy": "optional AskForApproval|null",
+    "cwd": "optional string|null",
+    "input": "required array<UserInput>",
+    "sandboxPolicy": "optional SandboxPolicy|null",
+    "threadId": "required string"
+  },
+  "response:initialize": {
+    "codexHome": "required AbsolutePathBuf",
+    "platformFamily": "required string",
+    "platformOs": "required string",
+    "userAgent": "required string"
+  },
+  "response:thread/read": {
+    "thread": "required Thread"
+  },
+  "response:thread/resume": {
+    "approvalPolicy": "required AskForApproval",
+    "cwd": "required AbsolutePathBuf",
+    "model": "required string",
+    "modelProvider": "required string",
+    "sandbox": "required SandboxPolicy",
+    "thread": "required Thread"
+  },
+  "response:thread/start": {
+    "approvalPolicy": "required AskForApproval",
+    "cwd": "required AbsolutePathBuf",
+    "model": "required string",
+    "modelProvider": "required string",
+    "sandbox": "required SandboxPolicy",
+    "thread": "required Thread"
+  },
+  "response:turn/interrupt": {},
+  "response:turn/start": {
+    "turn": "required Turn"
+  },
+  "shape:AgentMessageThreadItem": {
+    "id": "required string",
+    "memoryCitation": "optional MemoryCitation|null",
+    "phase": "optional MessagePhase|null",
+    "text": "required string",
+    "type": "required string"
+  },
+  "shape:MessagePhase values": {
+    "enum": "commentary|final_answer"
+  },
+  "shape:ReadOnlySandboxPolicy": {
+    "networkAccess": "optional boolean",
+    "type": "required string"
+  },
+  "shape:TextUserInput": {
+    "text": "required string",
+    "text_elements": "optional array<TextElement>",
+    "type": "required string"
+  },
+  "shape:Thread": {
+    "cwd": "required AbsolutePathBuf",
+    "ephemeral": "required boolean",
+    "id": "required string",
+    "turns": "required array<Turn>"
+  },
+  "shape:Turn": {
+    "completedAt": "optional integer|null",
+    "id": "required string",
+    "items": "required array<ThreadItem>",
+    "status": "required TurnStatus"
+  },
+  "shape:TurnStatus values": {
+    "enum": "completed|interrupted|failed|inProgress"
+  }
+}

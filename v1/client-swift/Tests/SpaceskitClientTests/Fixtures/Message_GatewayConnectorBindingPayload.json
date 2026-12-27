@@ -1,0 +1,25 @@
+{
+  "type": "test_gatewayconnectorbindingpayload",
+  "id": "msg-gatewayconnectorbindingpayload-001",
+  "ts": "2026-03-13T22:07:19.234Z",
+  "payload": {
+    "bindingId": "sample-bindingId",
+    "connectorId": "sample-connectorId",
+    "bindingType": "inbound_route",
+    "selector": {
+      "key1": "value1"
+    },
+    "targetType": "main_orchestrator",
+    "targetSpaceId": "sample-targetSpaceId",
+    "allowedActions": [
+      "notify"
+    ],
+    "capabilityTypes": [
+      "sample-capabilityTypes"
+    ],
+    "priority": 3.14,
+    "enabled": true,
+    "createdAt": "sample-createdAt",
+    "updatedAt": "sample-updatedAt"
+  }
+}

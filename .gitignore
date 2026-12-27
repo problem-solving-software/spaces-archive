@@ -1,0 +1,10 @@
+node_modules/
+.build/
+dist/
+DerivedData/
+*.tsbuildinfo
+.DS_Store
+v3/sdk/ts/src/gen/
+v1/gateway/packages/contracts/src/generated/
+*.sqlite*
+*.db

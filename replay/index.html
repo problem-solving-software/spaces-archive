@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spaceskit Host Replay</title>
+<meta name="description" content="Replay of the complete recorded activity of the Spaceskit Host: 37 ledger events from development runs on one Mac, 18–21 August 2026.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Crect width='1024' height='1024' rx='229' fill='%237C808C'/%3E%3Cpath fill='%23fff' d='M219 512C219 350.2 350.2 219 512 219C673.8 219 805 350.2 805 512C805 673.8 673.8 805 512 805C350.2 805 219 673.8 219 512ZM512 450.9L429.6 368.4L368.4 429.6L450.9 512L368.4 594.4L429.6 655.6L512 573.1L594.4 655.6L655.6 594.4L573.1 512L655.6 429.6L594.4 368.4Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="replay.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <path id="disc-x" d="M219 512C219 350.2 350.2 219 512 219C673.8 219 805 350.2 805 512C805 673.8 673.8 805 512 805C350.2 805 219 673.8 219 512ZM512 450.9L429.6 368.4L368.4 429.6L450.9 512L368.4 594.4L429.6 655.6L512 573.1L594.4 655.6L655.6 594.4L573.1 512L655.6 429.6L594.4 368.4Z"/>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <a class="brand" href="../README.md" aria-label="Spaces showcase README">
+    <svg class="brand-mark" viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="229" class="mark-bg"/><use href="#disc-x" class="mark-fg"/></svg>
+    <span class="brand-name">Spaceskit</span>
+    <span class="brand-tag">Host replay</span>
+  </a>
+  <div class="topbar-actions">
+    <a class="toplink" href="#about">About the data</a>
+    <button class="theme-toggle" type="button" id="theme-toggle" aria-label="Colour theme: automatic">
+      <span class="theme-label">Auto</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="hero-title">
+    <p class="kicker">Spaceskit, a failed experiment · July–September 2026</p>
+    <h1 id="hero-title">The whole surviving Host ledger.</h1>
+    <p class="lede">
+      This is the <strong>complete recorded activity</strong> of the Spaceskit Host: every ledger event in every Host
+      database that survives. It ran on one Mac and listened on <code>127.0.0.1</code>. The only voices in it are a test
+      owner identity, two synthetic askers and two echo agents that repeat what they are sent.
+      No other person connected. These runs used a test echo agent under two identities; no language model generated their replies. A later review records one on-device Foundation Models turn outside this ledger.
+    </p>
+    <p class="section-note">Durable run: 31 events · 12 turns · 7 dispatches · 2 asks · 2 spaces · 4 participants. Six earlier events from a pre-reset backup are preserved separately below.</p>
+    <div class="ledger-compare" role="group" aria-label="What was built versus what it recorded">
+      <div class="compare-col">
+        <h2 class="compare-title">What was built</h2>
+        <dl class="stats" id="stats-built"></dl>
+      </div>
+      <div class="compare-col compare-col--recorded">
+        <h2 class="compare-title">What it recorded</h2>
+        <dl class="stats" id="stats-recorded"></dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="player" aria-label="Replay">
+    <div class="transport" id="transport">
+      <div class="transport-buttons">
+        <button type="button" class="tbtn" id="btn-start" aria-label="Back to the start" title="Start (Home)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14l-10-7z"/></svg>
+        </button>
+        <button type="button" class="tbtn" id="btn-prev" aria-label="Previous event" title="Previous (←)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5 8.5 12l7 7-1.6 1.6L5.3 12l8.6-8.6z"/></svg>
+        </button>
+        <button type="button" class="tbtn tbtn--play" id="btn-play" aria-label="Play" title="Play / pause (Space)">
+          <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>
+          <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/></svg>
+        </button>
+        <button type="button" class="tbtn" id="btn-next" aria-label="Next event" title="Next (→)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8.5 5 7 7-7 7 1.6 1.6 8.6-8.6-8.6-8.6z"/></svg>
+        </button>
+        <button type="button" class="tbtn" id="btn-end" aria-label="Jump to the end" title="End (End)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l10-7z"/></svg>
+        </button>
+      </div>
+      <div class="scrub">
+        <div class="scrub-track">
+          <input type="range" id="scrubber" min="0" max="37" value="0" step="1" aria-label="Position in the ledger">
+          <div class="scrub-marks" id="scrub-marks" aria-hidden="true"></div>
+        </div>
+        <div class="scrub-meta">
+          <span class="playing-mark" id="playing-mark" aria-hidden="true">
+            <svg viewBox="0 0 1024 1024"><g class="loader">
+              <path class="p top" d="M512 450.9 429.6 368.4 399 399 304.825 304.825C357.85 251.8 431.1 219 512 219C592.9 219 666.15 251.8 719.175 304.825L625 399L594.4 368.4Z"/>
+              <path class="p right" d="M625 399 719.175 304.825C772.2 357.85 805 431.1 805 512C805 592.9 772.2 666.15 719.175 719.175L625 625L655.6 594.4L573.1 512L655.6 429.6L625 399Z"/>
+              <path class="p bottom" d="M719.175 719.175C666.15 772.2 592.9 805 512 805C431.1 805 357.85 772.2 304.825 719.175L399 625L429.6 655.6L512 573.1L594.4 655.6L625 625L719.175 719.175Z"/>
+              <path class="p left" d="M219 512C219 431.1 251.8 357.85 304.825 304.825L399 399L368.4 429.6L450.9 512L368.4 594.4L399 625L304.825 719.175C251.8 666.15 219 592.9 219 512Z"/>
+              <use href="#disc-x" class="whole"/>
+            </g></svg>
+          </span>
+          <span id="position-label" aria-live="polite">Before the first event</span>
+          <label class="speed">
+            <span class="visually-hidden">Speed</span>
+            <select id="speed" aria-label="Playback speed">
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+              <option value="4">4×</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <section class="room" aria-labelledby="room-title">
+        <div class="room-head">
+          <h2 id="room-title" class="section-title">The room</h2>
+          <p class="room-db" id="room-db"></p>
+        </div>
+        <div class="room-body" id="room"></div>
+      </section>
+
+      <aside class="inspector" aria-labelledby="inspector-title">
+        <h2 id="inspector-title" class="section-title">Event</h2>
+        <div id="inspector"></div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="log-section" aria-labelledby="log-title">
+    <h2 id="log-title" class="section-title">All 37 events</h2>
+    <p class="section-note">Select any event to jump there. These are all the events in the surviving development ledgers. Playback compresses the gaps; cross-space ordering and dates are reconstructed where the development clock was fixed.</p>
+    <ol class="log" id="log"></ol>
+  </section>
+
+  <section class="people-section" aria-labelledby="people-title">
+    <h2 id="people-title" class="section-title">Everyone in these records</h2>
+    <div class="people" id="people"></div>
+  </section>
+
+  <section class="tables-section" aria-labelledby="tables-title">
+    <h2 id="tables-title" class="section-title">The rest of the database</h2>
+    <p class="section-note" id="tables-note"></p>
+    <div class="tables-grid" id="tables-grid" role="list"></div>
+    <div class="tables-legend" aria-hidden="true">
+      <span><i class="sq sq--used"></i>contains rows</span>
+      <span><i class="sq"></i>empty in this snapshot</span>
+    </div>
+  </section>
+
+  <section class="stopped-section" aria-labelledby="stopped-title">
+    <h2 id="stopped-title" class="section-title">Where it stopped</h2>
+    <div class="stopped" id="stopped"></div>
+  </section>
+
+  <section class="about-section" id="about" aria-labelledby="about-title">
+    <h2 id="about-title" class="section-title">About this data</h2>
+    <div class="about" id="about-body"></div>
+  </section>
+</main>
+
+<footer class="footer">
+  <p>A static page: no build step, no network requests. It reads <a href="ledger.js">ledger.js</a>, the same records as
+  <a href="ledger.json">ledger.json</a>. Back to the <a href="../README.md">post-mortem</a>.</p>
+</footer>
+
+<noscript><p class="noscript">The replay needs JavaScript. The records themselves are in <a href="ledger.json">ledger.json</a>.</p></noscript>
+<script src="ledger.js"></script>
+<script src="replay.js"></script>
+</body>
+</html>

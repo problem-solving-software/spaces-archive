@@ -1,0 +1,12 @@
+{
+  "name": "spaces-v1-proto-codegen",
+  "private": true,
+  "description": "Local code generation for the v1 spaceskit.v2 contract (showcase addition; the original used buf remote plugins).",
+  "scripts": {
+    "generate": "buf generate --template buf.gen.local.yaml"
+  },
+  "devDependencies": {
+    "@bufbuild/protoc-gen-es": "2.14.0",
+    "@connectrpc/protoc-gen-connect-es": "1.6.1"
+  }
+}

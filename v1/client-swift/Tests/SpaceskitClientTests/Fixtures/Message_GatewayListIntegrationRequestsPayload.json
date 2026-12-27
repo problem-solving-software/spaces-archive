@@ -1,0 +1,10 @@
+{
+  "type": "test_gatewaylistintegrationrequestspayload",
+  "id": "msg-gatewaylistintegrationrequestspayload-001",
+  "ts": "2026-03-12T06:31:54.407Z",
+  "payload": {
+    "apiVersion": "sample-apiVersion",
+    "integrationClass": "cloud",
+    "limit": 3.14
+  }
+}

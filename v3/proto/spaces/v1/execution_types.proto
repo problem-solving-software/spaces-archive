@@ -1,0 +1,270 @@
+syntax = "proto3";
+package spaces.v1;
+
+import "google/protobuf/timestamp.proto";
+import "spaces/v1/conversation_types.proto";
+import "spaces/v1/error.proto";
+
+enum HarnessState {
+  HARNESS_STATE_UNSPECIFIED = 0;
+  HARNESS_STATE_UNAVAILABLE = 1;
+  HARNESS_STATE_NEEDS_INSTALL = 2;
+  HARNESS_STATE_NEEDS_AUTH = 3;
+  HARNESS_STATE_READY = 4;
+  HARNESS_STATE_DEGRADED = 5;
+  HARNESS_STATE_ERROR = 6;
+  HARNESS_STATE_AUTHENTICATING = 7;
+}
+message ModelDescriptor {
+  string provider_ref = 1;
+  string model_ref = 2;
+  string display_name = 3;
+  bool recommended = 4;
+  repeated string feature_refs = 5;
+  repeated string reasoning_effort_refs = 6;
+  optional string default_reasoning_effort_ref = 7;
+}
+message HarnessDescriptor {
+  string harness_ref = 1;
+  string display_name = 2;
+  string version_ref = 3;
+  HarnessState state = 4;
+  repeated string feature_refs = 5;
+  repeated ModelDescriptor models = 6;
+  optional string account_display_name = 7;
+  optional Error error = 8;
+  optional string authentication_ref = 9; // foreign active-flow ref; privacy-shaped by Host
+  optional google.protobuf.Timestamp effective_expires_at = 10;
+  repeated string target_agent_uids = 11;
+  optional string account_source_ref = 12;
+}
+enum AgentSessionState {
+  AGENT_SESSION_STATE_UNSPECIFIED = 0;
+  AGENT_SESSION_STATE_STARTING = 1;
+  AGENT_SESSION_STATE_READY = 2;
+  AGENT_SESSION_STATE_RUNNING = 3;
+  AGENT_SESSION_STATE_WAITING_ASK = 4;
+  AGENT_SESSION_STATE_INTERRUPTING = 5;
+  AGENT_SESSION_STATE_COMPLETED = 6;
+  AGENT_SESSION_STATE_FAILED = 7;
+  AGENT_SESSION_STATE_DISCONNECTED = 8;
+  AGENT_SESSION_STATE_ARCHIVED = 9;
+}
+enum AgentProviderSessionPersistence {
+  AGENT_PROVIDER_SESSION_PERSISTENCE_UNSPECIFIED = 0;
+  AGENT_PROVIDER_SESSION_PERSISTENCE_EPHEMERAL = 1;
+  AGENT_PROVIDER_SESSION_PERSISTENCE_PERSISTENT = 2;
+}
+message AgentSession {
+  string agent_session_uid = 1;
+  string agent_uid = 2;
+  string participant_uid = 3;
+  string space_uid = 4;
+  string thread_uid = 5;
+  string harness_ref = 6;
+  string provider_ref = 7;
+  string model_ref = 8;
+  optional string provider_session_ref = 9;
+  AgentSessionState state = 10;
+  optional string terminal_uid = 11;
+  optional string workspace_checkout_uid = 12;
+  google.protobuf.Timestamp created_at = 13;
+  google.protobuf.Timestamp updated_at = 14;
+  optional Error last_error = 15;
+  AgentProviderSessionPersistence provider_session_persistence = 16;
+  optional string provider_state_ref = 17;
+  optional string reasoning_effort_ref = 18; // admitted effort intent, next to model_ref
+}
+message SelectedArtifact {
+  string artifact_uid = 1;
+  uint32 artifact_version = 2;
+  bytes content_sha256 = 3;
+}
+enum ExecutionNetworkMode {
+  EXECUTION_NETWORK_MODE_UNSPECIFIED = 0;
+  EXECUTION_NETWORK_MODE_NONE = 1;
+  EXECUTION_NETWORK_MODE_ALLOW_LIST = 2;
+  EXECUTION_NETWORK_MODE_UNRESTRICTED = 3;
+}
+message ExecutionNetworkPolicy {
+  ExecutionNetworkMode mode = 1;
+  repeated string destination_refs = 2;
+}
+message ExecutionOverrides {
+  optional string harness_ref = 1;
+  optional string model_ref = 2;
+  optional string reasoning_effort_ref = 3;
+  optional ExecutionProfile execution_profile = 4;
+}
+message ContentRange {
+  uint32 start_part_index = 1;
+  uint32 end_part_index_exclusive = 2;
+}
+message SelectedTurn {
+  string turn_uid = 1;
+  repeated ContentRange content_ranges = 2;
+}
+message ToolSchemaSelection {
+  string tool_ref = 1;
+  string media_type_ref = 2;
+  bytes canonical_schema = 3;
+  bytes schema_sha256 = 4;
+}
+message HarnessOption {
+  string option_ref = 1;
+  string media_type_ref = 2;
+  bytes canonical_value = 3;
+  bytes value_sha256 = 4;
+}
+message ContextManifest {
+  repeated string turn_uids = 1;
+  repeated string memory_entry_uids = 2;
+  repeated SelectedArtifact selected_artifacts = 3;
+  repeated string workspace_path_prefixes = 4;
+  repeated string tool_refs = 5;
+  repeated string mcp_server_refs = 6;
+  repeated string environment_key_refs = 7;
+  repeated string secret_handle_refs = 8;
+  ExecutionNetworkPolicy network_policy = 9;
+  bytes canonical_sha256 = 10;
+  repeated SelectedTurn selected_turns = 11;
+  repeated ToolSchemaSelection tool_schemas = 12;
+  repeated HarnessOption harness_options = 13;
+}
+message ProcessAuthority {
+  repeated string executable_refs = 1;
+  repeated bytes argument_vector_sha256s = 2;
+  repeated string environment_key_refs = 3;
+  repeated string secret_handle_refs = 4;
+  uint32 maximum_child_process_count = 5;
+}
+message ResourceAuthority {
+  optional uint64 maximum_wall_time_ms = 1;
+  optional uint64 maximum_cpu_time_ms = 2;
+  optional uint64 maximum_memory_bytes = 3;
+  optional uint64 maximum_output_bytes = 4;
+  optional uint64 maximum_token_count = 5;
+  optional MonetaryAmount maximum_cost = 6;
+  optional uint64 maximum_context_bytes = 7;
+}
+message ExecutionObligations {
+  uint64 progress_interval_ms = 1;
+  bool report_tool_calls = 2;
+  bool report_file_changes = 3;
+  bool report_usage = 4;
+  bool report_final_verification = 5;
+}
+message ExecutionAuthority {
+  repeated CapabilityAllowance capability_allowances = 1;
+  repeated string workspace_path_prefixes = 2;
+  repeated ToolSchemaSelection tools = 3;
+  repeated string mcp_server_refs = 4;
+  ExecutionNetworkPolicy network_policy = 5;
+  ProcessAuthority process = 6;
+  ResourceAuthority resources = 7;
+  repeated string effect_refs = 8;
+  ExecutionObligations obligations = 9;
+}
+enum ExecutionLeaseState {
+  EXECUTION_LEASE_STATE_UNSPECIFIED = 0;
+  EXECUTION_LEASE_STATE_ISSUED = 1;
+  EXECUTION_LEASE_STATE_CONSUMED = 2;
+  EXECUTION_LEASE_STATE_COMPLETED = 3;
+  EXECUTION_LEASE_STATE_REVOKED = 4;
+  EXECUTION_LEASE_STATE_EXPIRED = 5;
+}
+enum ExecutionLeasePurpose {
+  EXECUTION_LEASE_PURPOSE_UNSPECIFIED = 0;
+  EXECUTION_LEASE_PURPOSE_AGENT_TURN = 1;
+  EXECUTION_LEASE_PURPOSE_WORK_PRECHECK = 2;
+  EXECUTION_LEASE_PURPOSE_WORK_VERIFICATION = 3;
+  EXECUTION_LEASE_PURPOSE_BRIDGE_WEBHOOK = 4;
+  EXECUTION_LEASE_PURPOSE_BRIDGE_COMMAND = 5;
+}
+message ExecutionLease {
+  string execution_lease_uid = 1;
+  string worker_ref = 2;
+  string principal_uid = 3;
+  string participant_uid = 4;
+  optional string agent_session_uid = 5;
+  optional string dispatch_uid = 6;
+  optional string turn_uid = 7;
+  optional string work_item_uid = 8;
+  optional string autonomy_session_uid = 9;
+  optional bytes autonomy_envelope_sha256 = 10;
+  ExecutionProfile execution_profile = 11;
+  bytes context_manifest_sha256 = 12;
+  bytes nonce = 13;
+  google.protobuf.Timestamp issued_at = 14;
+  google.protobuf.Timestamp expires_at = 15;
+  bytes host_signature = 16;
+  optional bytes mission_digest_sha256 = 17;
+  ContextManifest context_manifest = 18;
+  ExecutionAuthority authority = 19;
+  bytes authority_sha256 = 20;
+  optional string predecessor_execution_lease_uid = 21;
+  optional string approval_ask_uid = 22;
+  optional string approval_client_uid = 23;
+  optional bytes approval_assertion_sha256 = 24;
+  reserved 25;
+  repeated string authorizing_grant_uids = 26;
+  ExecutionLeasePurpose purpose = 27;
+  optional string work_attempt_uid = 28;
+  optional string bridge_uid = 29;
+  optional bytes operation_input_sha256 = 30;
+  optional bytes materialized_context_sha256 = 31;
+}
+message MaterializedContentPart {
+  uint32 part_index = 1;
+  ContentPart part = 2;
+}
+message MaterializedTurn {
+  string turn_uid = 1;
+  string participant_uid = 2;
+  repeated MaterializedContentPart content_parts = 3;
+  string thread_uid = 4;
+  string space_uid = 5;
+}
+message MaterializedExecutionContext {
+  string input_turn_uid = 1;
+  repeated MaterializedTurn turns = 2;
+}
+message AgentTurnCompletion {
+  TurnStatus terminal_status = 1;
+  repeated ContentPart final_parts = 2; // complete final Turn-part snapshot
+  optional Error error = 3;
+}
+
+// Bounded neutral detail for a failed execution-harness Turn. The reason and
+// phase fields use the closed registries in spec 05; provider payloads, paths,
+// stderr, foreign refs, prompts, and stack data are never carried here.
+message HarnessFailureDetail {
+  string failure_reason_ref = 1;
+  string harness_ref = 2;
+  string agent_session_uid = 3;
+  string execution_phase_ref = 4;
+  optional string resource_limit_ref = 5;
+  optional int32 child_exit_code = 6;
+  optional string interruption_reason_ref = 7;
+}
+message ProviderClientEvent {
+  string provider_event_ref = 1;
+  string content_type_ref = 2;
+  bytes payload = 3;
+  optional string correlation_ref = 4;
+}
+message TerminalSize {
+  uint32 column_count = 1;
+  uint32 row_count = 2;
+}
+message TerminalExited {
+  int32 exit_code = 1;
+  optional string signal_ref = 2; // registry: process signal
+}
+message TerminalEvent {
+  oneof event {
+    bytes output = 1;
+    TerminalSize resized = 2;
+    TerminalExited exited = 3;
+  }
+}

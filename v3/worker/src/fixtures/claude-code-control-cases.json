@@ -1,0 +1,127 @@
+{
+  "provider_ref": "anthropic.claude-code",
+  "version_ref": "2.1.236",
+  "binary_sha256": "6bc4ba992d2786cbf0237c4453ca53c1fdf0c3b3d83ffa0025c0d8190ed27848",
+  "initialization": {
+    "required": false,
+    "choice": "The 2.1.236 stdin schema says initialize is optional and the first user message initializes defaults, so Spaces sends the user message first.",
+    "request": {
+      "type": "control_request",
+      "request_id": "initialize-fixture",
+      "request": { "subtype": "initialize" }
+    },
+    "response": {
+      "type": "control_response",
+      "response": {
+        "subtype": "success",
+        "request_id": "initialize-fixture",
+        "response": {},
+        "pending_permission_requests": [
+          {
+            "type": "control_request",
+            "request_id": "permission-fixture",
+            "request": {
+              "subtype": "can_use_tool",
+              "tool_name": "Bash",
+              "input": { "command": "pwd" },
+              "permission_suggestions": [],
+              "blocked_path": "/private/workspace",
+              "tool_use_id": "toolu_fixture"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "cases": [
+    {
+      "case_ref": "tool_permission",
+      "request": {
+        "type": "control_request",
+        "request_id": "permission-fixture",
+        "request": {
+          "subtype": "can_use_tool",
+          "tool_name": "Bash",
+          "input": { "command": "pwd" },
+          "permission_suggestions": [],
+          "blocked_path": "/private/workspace",
+          "tool_use_id": "toolu_fixture"
+        }
+      },
+      "allow_response": {
+        "type": "control_response",
+        "response": {
+          "subtype": "success",
+          "request_id": "permission-fixture",
+          "response": { "behavior": "allow", "updatedInput": { "command": "pwd" } }
+        }
+      },
+      "deny_response": {
+        "type": "control_response",
+        "response": {
+          "subtype": "success",
+          "request_id": "permission-fixture",
+          "response": { "behavior": "deny", "message": "Permission denied by Spaces" }
+        }
+      },
+      "error_response": {
+        "type": "control_response",
+        "response": {
+          "subtype": "error",
+          "request_id": "permission-fixture",
+          "error": "Malformed permission request"
+        }
+      }
+    },
+    {
+      "case_ref": "ask_user_question",
+      "request": {
+        "type": "control_request",
+        "request_id": "question-fixture",
+        "request": {
+          "subtype": "can_use_tool",
+          "tool_name": "AskUserQuestion",
+          "input": {
+            "questions": [
+              {
+                "question": "Which release channel should be used?",
+                "header": "Channel",
+                "options": [
+                  { "label": "Stable", "description": "Use the stable channel." },
+                  { "label": "Preview", "description": "Use the preview channel." }
+                ],
+                "multiSelect": false
+              }
+            ]
+          },
+          "permission_suggestions": [],
+          "tool_use_id": "toolu_question_fixture"
+        }
+      },
+      "answer_response": {
+        "type": "control_response",
+        "response": {
+          "subtype": "success",
+          "request_id": "question-fixture",
+          "response": {
+            "behavior": "allow",
+            "updatedInput": {
+              "questions": [
+                {
+                  "question": "Which release channel should be used?",
+                  "header": "Channel",
+                  "options": [
+                    { "label": "Stable", "description": "Use the stable channel." },
+                    { "label": "Preview", "description": "Use the preview channel." }
+                  ],
+                  "multiSelect": false
+                }
+              ],
+              "answers": { "Which release channel should be used?": "Stable" }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

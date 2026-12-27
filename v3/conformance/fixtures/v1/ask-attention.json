@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "canonical_raise": {
+    "type": "spaces.v1.RaiseAskRequest",
+    "binary_hex": "12087370635f746573743001420d43686f6f7365206120706c616e52100a06706c616e5f611206506c616e204152120a06706c616e5f621206506c616e204220016206706c616e5f6168e0d40370028001028a02087468725f6d61696ea2060b61736b2d72616973652d31"
+  },
+  "caps": { "per_space": 2, "host_wide": 3, "agents": 1, "activities": 1, "humans": 1 },
+  "clock_ms": 1000000
+}

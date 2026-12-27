@@ -1,0 +1,10 @@
+{
+  "name": "@spaceskit/cli",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "dependencies": {
+    "@bufbuild/protobuf": "2.12.1",
+    "@spaceskit/protocol": "workspace:*"
+  }
+}

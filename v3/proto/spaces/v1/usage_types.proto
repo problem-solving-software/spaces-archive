@@ -1,0 +1,126 @@
+syntax = "proto3";
+
+package spaces.v1;
+
+import "google/protobuf/timestamp.proto";
+import "spaces/v1/conversation_types.proto";
+
+enum UsageAccountingSource {
+  USAGE_ACCOUNTING_SOURCE_UNSPECIFIED = 0;
+  USAGE_ACCOUNTING_SOURCE_PROVIDER_REPORTED = 1;
+  USAGE_ACCOUNTING_SOURCE_HOST_ESTIMATED = 2;
+  USAGE_ACCOUNTING_SOURCE_PROVIDER_RECONCILED = 3;
+}
+
+message UsageAttributionRevision {
+  string turn_uid = 1;
+  uint32 usage_revision_count = 2;
+  string space_uid = 3;
+  string thread_uid = 4;
+  string participant_uid = 5;
+  optional string dispatch_uid = 6;
+  optional string autonomy_session_uid = 7;
+  optional string execution_lease_uid = 8;
+  optional string provider_ref = 9;
+  optional string model_ref = 10;
+  TurnUsage cumulative_usage = 11;
+  UsageAccountingSource token_source = 12;
+  optional UsageAccountingSource cost_source = 13;
+  optional bytes source_evidence_sha256 = 14;
+  google.protobuf.Timestamp occurred_at = 15;
+  google.protobuf.Timestamp accounted_at = 16;
+  bool terminal = 17;
+}
+
+message UsageTotals {
+  uint64 prompt_token_count = 1;
+  uint64 completion_token_count = 2;
+  uint64 cached_prompt_token_count = 3;
+  uint64 estimated_prompt_token_count = 4;
+  uint64 estimated_completion_token_count = 5;
+  repeated CurrencyUsageTotal costs = 6;
+  uint64 turn_count = 7;
+}
+
+message CurrencyUsageTotal {
+  string currency_ref = 1;
+  int64 amount_micros = 2;
+  int64 estimated_amount_micros = 3;
+}
+
+message UsageQueryScope {
+  oneof subject {
+    bool host_wide = 1;
+    string space_uid = 2;
+    string participant_uid = 3;
+    string turn_uid = 4;
+    string dispatch_uid = 5;
+    string autonomy_session_uid = 6;
+  }
+  optional string provider_ref = 7;
+  optional string model_ref = 8;
+}
+
+message BudgetScope {
+  oneof container {
+    bool host_wide = 1;
+    string space_uid = 2;
+  }
+  optional string participant_uid = 3;
+  optional string autonomy_session_uid = 4;
+  optional string provider_ref = 5;
+  optional string model_ref = 6;
+}
+
+enum BudgetWindowKind {
+  BUDGET_WINDOW_KIND_UNSPECIFIED = 0;
+  BUDGET_WINDOW_KIND_LIFETIME = 1;
+  BUDGET_WINDOW_KIND_FIXED = 2;
+  BUDGET_WINDOW_KIND_ROLLING = 3;
+  BUDGET_WINDOW_KIND_UTC_DAY = 4;
+  BUDGET_WINDOW_KIND_UTC_WEEK = 5;
+  BUDGET_WINDOW_KIND_UTC_MONTH = 6;
+}
+
+message BudgetWindow {
+  BudgetWindowKind kind = 1;
+  optional google.protobuf.Timestamp starts_at = 2;
+  optional google.protobuf.Timestamp ends_at = 3;
+  optional uint64 rolling_window_ms = 4;
+}
+
+enum BudgetState {
+  BUDGET_STATE_UNSPECIFIED = 0;
+  BUDGET_STATE_ACTIVE = 1;
+  BUDGET_STATE_ARCHIVED = 2;
+}
+
+message Budget {
+  string budget_uid = 1;
+  string display_name = 2;
+  BudgetScope scope = 3;
+  BudgetWindow window = 4;
+  UsageCaps caps = 5;
+  repeated uint32 warning_threshold_percents = 6;
+  BudgetState state = 7;
+  uint32 revision_count = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+  optional google.protobuf.Timestamp archived_at = 11;
+  string created_by_principal_uid = 12;
+  string updated_by_principal_uid = 13;
+}
+
+message BudgetWindowState {
+  optional google.protobuf.Timestamp starts_at = 1;
+  optional google.protobuf.Timestamp ends_at = 2;
+  UsageTotals spent = 3;
+  UsageTotals reserved = 4;
+  UsageCaps remaining_caps = 5;
+  UsageCaps deficit = 6;
+}
+
+message BudgetView {
+  Budget budget = 1;
+  BudgetWindowState current_window = 2;
+}

@@ -1,0 +1,139 @@
+syntax = "proto3";
+package spaces.v1;
+
+import "spaces/v1/conversation_types.proto";
+import "spaces/v1/pairing_types.proto";
+import "spaces/v1/session.proto";
+
+service PairingService {
+  rpc BeginPairing(BeginPairingRequest) returns (BeginPairingResponse);
+  rpc GetPairing(GetPairingRequest) returns (GetPairingResponse);
+  rpc ApprovePairing(ApprovePairingRequest) returns (ApprovePairingResponse);
+  rpc RejectPairing(RejectPairingRequest) returns (RejectPairingResponse);
+  rpc ListClients(ListClientsRequest) returns (ListClientsResponse);
+  rpc RevokeClient(RevokeClientRequest) returns (RevokeClientResponse);
+  rpc RotateClientKey(RotateClientKeyRequest) returns (RotateClientKeyResponse);
+  rpc RegisterPushHandle(RegisterPushHandleRequest) returns (RegisterPushHandleResponse);
+  rpc RegisterWatch(RegisterWatchRequest) returns (RegisterWatchResponse);
+  rpc RelayWatch(RelayWatchRequest) returns (RelayWatchResponse);
+}
+service PairingClaimService {
+  rpc SubmitPairingClaim(SubmitPairingClaimRequest) returns (SubmitPairingClaimResponse);
+  rpc FinalizePairing(FinalizePairingRequest) returns (FinalizePairingResponse);
+}
+message BeginPairingRequest {
+  optional uint64 ttl_ms = 1;
+}
+message BeginPairingResponse {
+  PairingCeremony ceremony = 1;
+  string universal_link = 2;
+  bytes qr_payload = 3;
+}
+message GetPairingRequest {
+  string pairing_ceremony_uid = 1;
+}
+message GetPairingResponse {
+  PairingCeremony ceremony = 1;
+  // Exact proposed transcript for Host-local display; absent before the first accepted claim.
+  PairingTranscript transcript = 2;
+}
+message SubmitPairingClaimRequest {
+  string pairing_ceremony_uid = 1;
+  bytes claim_token = 2;
+  string display_name = 3;
+  string platform_ref = 4;
+  repeated PurposeBoundSigningKey signing_keys = 5;
+  repeated PurposeBoundEncryptionKey encryption_keys = 6;
+  bytes phone_nonce = 7;
+  // One signature per signing_keys entry in the same order; encryption keys do not sign.
+  repeated bytes key_possession_signatures = 8;
+  bytes phone_ephemeral_key = 9;
+  string host_uid = 10;
+  bytes host_signing_key_fingerprint_sha256 = 11;
+}
+message SubmitPairingClaimResponse {
+  PairingCeremony ceremony = 1;
+  // Exact retries of the accepted claim retrieve the same proposed/approved transcript.
+  PairingTranscript transcript = 2;
+  // Present only after local approval; distinct from the final Host countersignature.
+  optional bytes host_approval_signature = 3;
+}
+message ApprovePairingRequest {
+  string pairing_ceremony_uid = 1;
+  bytes displayed_transcript_sha256 = 2;
+  LocalHostUserPresenceProof user_presence = 3;
+}
+message ApprovePairingResponse {
+  PairingCeremony ceremony = 1;
+}
+message FinalizePairingRequest {
+  string pairing_ceremony_uid = 1;
+  string client_uid = 2;
+  bytes transcript_sha256 = 3;
+  bytes client_transcript_signature = 4;
+}
+message FinalizePairingResponse {
+  Client client = 1;
+  bytes host_transcript_signature = 2;
+}
+message RejectPairingRequest {
+  string pairing_ceremony_uid = 1;
+  string reason = 2; // free-form: human-readable rejection reason
+}
+message RejectPairingResponse {
+  PairingCeremony ceremony = 1;
+}
+message ListClientsRequest {
+  uint32 limit = 1;
+  optional string cursor = 2;
+}
+message ListClientsResponse {
+  repeated Client clients = 1;
+  optional string next_cursor = 2;
+  reserved 3;
+}
+message RevokeClientRequest {
+  string client_uid = 1;
+  string reason = 2; // free-form: human-readable revocation reason
+}
+message RevokeClientResponse {
+  Client client = 1;
+}
+message RotateClientKeyRequest {
+  string client_uid = 1;
+  PurposeBoundSigningKey new_key = 2;
+  bytes current_authentication_key_signature = 3;
+  ClientKeyPurpose key_purpose = 5;
+  oneof presence_proof {
+    UserPresenceAssertion remote_user_presence = 4;
+    LocalHostUserPresenceProof local_user_presence = 6;
+  }
+}
+message RotateClientKeyResponse {
+  Client client = 1;
+}
+message RegisterPushHandleRequest {
+  string client_uid = 1;
+  string push_handle_ref = 2;
+}
+message RegisterPushHandleResponse {
+  Client client = 1;
+}
+message RegisterWatchRequest {
+  string transporting_client_uid = 1;
+  string display_name = 2;
+  PurposeBoundSigningKey provenance_key = 3;
+  uint64 relationship_generation = 4;
+  string idempotency_key = 5;
+  UserPresenceAssertion user_presence = 6;
+}
+message RegisterWatchResponse {
+  Client client = 1;
+}
+message RelayWatchRequest {
+  WatchProvenance provenance = 1;
+  Request request = 2;
+}
+message RelayWatchResponse {
+  Response response = 1;
+}

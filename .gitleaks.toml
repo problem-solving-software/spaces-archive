@@ -1,0 +1,150 @@
+title = "Spaces showcase reviewed fixture exceptions"
+[extend]
+useDefault = true
+
+# Each exception is limited to one path and one reviewed literal match.
+# See SNAPSHOT.md. No directory-wide or rule-wide suppressions.
+
+[[allowlists]]
+# Exact public fixture, type declaration, or scanner pattern; path and full match must both match.
+description = "Reviewed synthetic fixture or type/scanner declaration: v1/client-swift/Sources/SpaceskitClient/Auth.swift:12"
+condition = "AND"
+paths = ["^v1/client\\-swift/Sources/SpaceskitClient/Auth\\.swift$"]
+regexTarget = "match"
+regexes = ["^privateKey: Curve25519\\.Signing\\.PrivateKey$"]
+
+[[allowlists]]
+# Exact public fixture, type declaration, or scanner pattern; path and full match must both match.
+description = "Reviewed synthetic fixture or type/scanner declaration: v1/gateway/packages/core/src/middleware/builtin/secrets-middleware.ts:84"
+condition = "AND"
+paths = ["^v1/gateway/packages/core/src/middleware/builtin/secrets\\-middleware\\.ts$"]
+regexTarget = "match"
+regexes = ["^-----BEGIN EC PRIVATE KEY-----/g, confidence: 1\\.0 \\},\n  \\{ name: \"openssh_private_key\", type: \"private_key\", pattern: /-----BEGIN OPENSSH PRIVATE KEY-----$"]
+
+[[allowlists]]
+# Exact public fixture, type declaration, or scanner pattern; path and full match must both match.
+description = "Reviewed synthetic fixture or type/scanner declaration: v1/gateway/packages/installer/test/installer-config.test.ts:39"
+condition = "AND"
+paths = ["^v1/gateway/packages/installer/test/installer\\-config\\.test\\.ts$"]
+regexTarget = "match"
+regexes = ["^privateKey: \"dGVzdC1wcml2YXRlLWtleQ==\"$"]
+
+[[allowlists]]
+# Exact public fixture, type declaration, or scanner pattern; path and full match must both match.
+description = "Reviewed synthetic fixture or type/scanner declaration: v1/gateway/packages/core/test/middleware/security-middleware.test.ts:160"
+condition = "AND"
+paths = ["^v1/gateway/packages/core/test/middleware/security\\-middleware\\.test\\.ts$"]
+regexTarget = "match"
+regexes = ["^key: sk_abc123def456ghi789jklmnopqrstuvw\"$"]
+
+[[allowlists]]
+# Exact public fixture, type declaration, or scanner pattern; path and full match must both match.
+description = "Reviewed synthetic fixture or type/scanner declaration: v1/gateway/packages/core/test/middleware/secrets-middleware.test.ts:48"
+condition = "AND"
+paths = ["^v1/gateway/packages/core/test/middleware/secrets\\-middleware\\.test\\.ts$"]
+regexTarget = "match"
+regexes = ["^OPENAI_API_KEY=sk-abc123def456ghi789jklmnopqrstuvwxyz\"$"]
+
+[[allowlists]]
+# Exact public fixture, type declaration, or scanner pattern; path and full match must both match.
+description = "Reviewed synthetic fixture or type/scanner declaration: v1/gateway/packages/core/test/middleware/secrets-middleware.test.ts:106"
+condition = "AND"
+paths = ["^v1/gateway/packages/core/test/middleware/secrets\\-middleware\\.test\\.ts$"]
+regexTarget = "match"
+regexes = ["^token=aB3cD4eF5gH6iJ7kL8mN9oP0qR1sT2u\"$"]
+
+[[allowlists]]
+# Exact public fixture, type declaration, or scanner pattern; path and full match must both match.
+description = "Reviewed synthetic fixture or type/scanner declaration: v1/gateway/packages/core/test/middleware/secrets-middleware.test.ts:67"
+condition = "AND"
+paths = ["^v1/gateway/packages/core/test/middleware/secrets\\-middleware\\.test\\.ts$"]
+regexTarget = "match"
+regexes = ["^eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\\.eyJzdWIiOiIxMjM0NTY3ODkwIn0\\.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U\"$"]
+
+[[allowlists]]
+# Exact public fixture, type declaration, or scanner pattern; path and full match must both match.
+description = "Reviewed synthetic fixture or type/scanner declaration: v3/conformance/fixtures/v1/work.json:5"
+condition = "AND"
+paths = ["^v3/conformance/fixtures/v1/work\\.json$"]
+regexTarget = "match"
+regexes = ["^idempotency_key\": \"6dacb96a7cbf9ae5fa76ce852b5b315bc46c686d94f1944017e1ea3b7b9f7dfc\"$"]
+
+[[allowlists]]
+# Exact public fixture, type declaration, or scanner pattern; path and full match must both match.
+description = "Reviewed synthetic fixture or type/scanner declaration: v3/cli/src/conversation-acceptance.ts:6"
+condition = "AND"
+paths = ["^v3/cli/src/conversation\\-acceptance\\.ts$"]
+regexTarget = "match"
+regexes = ["^AUTH_SEED = \"9d61b19deffd5a60ba844af492ec2cc4\"$"]
+
+[[allowlists]]
+# Exact public fixture, type declaration, or scanner pattern; path and full match must both match.
+description = "Reviewed synthetic fixture or type/scanner declaration: v3/conformance/fixtures/v1/storage-bundle.json:5"
+condition = "AND"
+paths = ["^v3/conformance/fixtures/v1/storage\\-bundle\\.json$"]
+regexTarget = "match"
+regexes = ["^public_signing_key_canonical_hex\": \"0801122003a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8\"$"]
+
+[[allowlists]]
+# Exact public fixture, type declaration, or scanner pattern; path and full match must both match.
+description = "Reviewed synthetic fixture or type/scanner declaration: v3/conformance/fixtures/v1/storage-bundle.json:21"
+condition = "AND"
+paths = ["^v3/conformance/fixtures/v1/storage\\-bundle\\.json$"]
+regexTarget = "match"
+regexes = ["^encapsulated_key_hex\": \"769abd937da71138559b801e1abc8ab5636ba960f4cabf121118e9b91e61fb3c\"$"]
+
+[[allowlists]]
+# Exact public fixture, type declaration, or scanner pattern; path and full match must both match.
+description = "Reviewed synthetic fixture or type/scanner declaration: v3/conformance/fixtures/v1/storage-bundle.json:22"
+condition = "AND"
+paths = ["^v3/conformance/fixtures/v1/storage\\-bundle\\.json$"]
+regexTarget = "match"
+regexes = ["^wrapped_content_key_hex\": \"13d92608cf38bc473fa3e50aaf596246325a73745b84eaa4945bf9e93216ac6b8c6e918c3c7d8d6e16d4ebed05516e67\"$"]
+
+[[allowlists]]
+# Exact public fixture, type declaration, or scanner pattern; path and full match must both match.
+description = "Reviewed synthetic fixture or type/scanner declaration: v3/host/src/durable-budget-admission-4-0.test.ts:579"
+condition = "AND"
+paths = ["^v3/host/src/durable\\-budget\\-admission\\-4\\-0\\.test\\.ts$"]
+regexTarget = "match"
+regexes = ["^idempotencyKey: \"narrowed-successor-50\"$"]
+
+[[allowlists]]
+# Exact public fixture, type declaration, or scanner pattern; path and full match must both match.
+description = "Reviewed synthetic fixture or type/scanner declaration: v3/conformance/fixtures/v1/storage-bundle-records.json:6"
+condition = "AND"
+paths = ["^v3/conformance/fixtures/v1/storage\\-bundle\\-records\\.json$"]
+regexTarget = "match"
+regexes = ["^public_signing_key_canonical_hex\": \"08011220bd131627f0297d5978ffddd3c2968e8514472aee5075cc497835ecd6d89a90c9\"$"]
+
+[[allowlists]]
+# Exact public fixture, type declaration, or scanner pattern; path and full match must both match.
+description = "Reviewed synthetic fixture or type/scanner declaration: v3/host/src/durable-budget-admission-3-1.test.ts:91"
+condition = "AND"
+paths = ["^v3/host/src/durable\\-budget\\-admission\\-3\\-1\\.test\\.ts$"]
+regexTarget = "match"
+regexes = ["^idempotencyKey: \"below-spend-settlement-65\"$"]
+
+[[allowlists]]
+# Exact public fixture, type declaration, or scanner pattern; path and full match must both match.
+description = "Reviewed synthetic fixture or type/scanner declaration: v3/host/src/durable-budget-admission-3-1.test.ts:315"
+condition = "AND"
+paths = ["^v3/host/src/durable\\-budget\\-admission\\-3\\-1\\.test\\.ts$"]
+regexTarget = "match"
+regexes = ["^idempotencyKey: \"below-spend-cost-settlement-65\"$"]
+
+[[allowlists]]
+# Exact public fixture, type declaration, or scanner pattern; path and full match must both match.
+description = "Reviewed synthetic fixture or type/scanner declaration: v3/host/src/durable-budget-admission-5-0.test.ts:258"
+condition = "AND"
+paths = ["^v3/host/src/durable\\-budget\\-admission\\-5\\-0\\.test\\.ts$"]
+regexTarget = "match"
+regexes = ["^idempotencyKey: \"aggregate-suspension-70\"$"]
+
+[[allowlists]]
+# Exact public fixture, type declaration, or scanner pattern; path and full match must both match.
+description = "Reviewed synthetic fixture or type/scanner declaration: v3/worker/src/claude-code-ask-mapping.test.ts:9"
+condition = "AND"
+paths = ["^v3/worker/src/claude\\-code\\-ask\\-mapping\\.test\\.ts$"]
+regexTarget = "match"
+regexes = ["^curl -H 'Authorization: Bearer secret-token'$"]
